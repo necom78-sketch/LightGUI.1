@@ -1,0 +1,190 @@
+--- a/index.html
++++ b/index.html
+@@ -4,6 +4,9 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+ <meta name="theme-color" content="#14171a">
++<meta name="mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <title>LightGUI Chess</title>
+ <meta name="description" content="LightGUI Chess - play offline against a built-in engine, online with a room code, or face to face on one screen.">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d211e'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23F6C945'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+@@ -31,7 +34,8 @@
+ #menuScroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
+ #menuScroll::-webkit-scrollbar-track{background:transparent}
+ #menuCard{max-width:430px;margin:0 auto;background:rgba(22,27,34,.96);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+-#menuCard h1{margin:2px 0 14px;text-align:center;font-size:26px;letter-spacing:.5px}
++#menuCard h1{margin:2px 0 8px;text-align:center;font-size:26px;letter-spacing:.5px}
++.tagline{text-align:center;color:var(--mut);font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 12px}
+ #menuCard h1 .logo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f6c945,#d99a10);color:#221a02;font-size:23px;margin-right:10px;vertical-align:-11px;box-shadow:0 4px 14px rgba(240,180,41,.35)}
+ .group{margin:12px 0}
+ .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin-bottom:6px}
+@@ -81,7 +85,18 @@
+ .onlineRow{display:flex;gap:8px;margin-top:8px}
+ .mini{background:var(--card2);border-radius:9px;padding:9px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+ .mini.primary{background:linear-gradient(180deg,#f6c945,#e0a616);color:#221a02}
+-#onlineStatus{margin-top:10px;font-size:13.5px;color:var(--mut);background:var(--card2);border-radius:10px;padding:10px;line-height:1.9}
++#onlineStatus{margin-top:10px;font-size:13.5px;color:var(--mut);background:var(--card2);border-radius:10px;padding:10px;line-height:1.9;text-align:center}
++#onlineStatus .waitLbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
++#onlineStatus .roomCode.big{display:inline-block;font-size:26px;letter-spacing:5px;margin:6px 0;cursor:pointer}
++#onlineStatus .roomCode.big:active{transform:scale(.97)}
++.waitRow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
++.waitDots{display:inline-flex;gap:4px}
++.waitDots i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
++.waitDots i:nth-child(2){animation-delay:.2s}
++.waitDots i:nth-child(3){animation-delay:.4s}
++button:disabled{opacity:.55}
++#btnJoinRoom{background:rgba(240,180,41,.16);color:var(--accent);border:1px solid rgba(240,180,41,.45)}
++#joinInput,#roomNameInput{text-transform:uppercase}
+ .roomCode{color:var(--accent);font-size:17px;letter-spacing:3px;font-weight:700}
+ .onlineHint{font-size:11px;color:var(--mut);margin-top:8px}
+ #gameScreen{align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+@@ -177,6 +192,7 @@
+ <div id="menuScroll">
+ <div id="menuCard">
+ <h1><span class="logo">♞</span> Chess</h1>
++<div class="tagline" data-i18n="tagline">Online · Offline · vs Computer</div>
+ <div class="group"><div class="lbl" data-i18n="opponent">Opponent</div>
+ <div class="seg" data-key="opp">
+ <button data-v="computer" class="on" data-i18n="computer">Computer</button>
+@@ -213,7 +229,7 @@
+ <input id="customIncInput" placeholder="Increment" type="number" min="0" max="30" value="0" style="flex:1">
+ </div>
+ <div class="onlineRow" style="margin-top:8px">
+-<input id="joinInput" placeholder="Room code" maxlength="20" autocomplete="off">
++<input id="joinInput" placeholder="Room code" maxlength="16" autocomplete="off" style="text-transform:uppercase">
+ <button id="btnJoinRoom" class="mini">Join</button>
+ </div>
+ <div id="onlineStatus" class="hidden"></div>
+@@ -381,6 +397,7 @@
+ function confirmDlg(msg){return new Promise(res=>{$('dlgText').textContent=msg;$('dlg').classList.remove('hidden');const done=v=>{$('dlg').classList.add('hidden');res(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
++function errMsg(e){if(e&&e.message&&e.message.length<120)return e.message;return L('connFailed')}
+ 
+ const FILES='abcdefgh';
+ const GLYPH={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+@@ -651,7 +668,9 @@
+ pasteHost:'Paste the code from the host player:',
+ hostHint:'1. Copy this code and send it to the other player.\n2. They tap "Join Local Game", paste it, and send back their answer code.\n3. Paste the answer below and tap Connect.',
+ guestHint:'Copy this answer code and send it back to the host. The game starts automatically once they connect.',
+-tipsHtml:'<b>💡 Tips:</b><br>• Create a room and share the code with your friend<br>• For local play (same WiFi), just use the same code<br>• Custom time: set minutes and increment before creating',
++tipsHtml:'<b>💡 Tips:</b><br>• Create a room and send the code to your friend<br>• They enter it and tap Join — the game starts automatically<br>• Set minutes and increment before creating for custom time',
++tagline:'Online · Offline · vs Computer',
++codeSanitized:'Room code uses only A–Z letters and digits',
+ localHtml:'<b>📱 How to play offline:</b><br>1. One phone creates a hotspot<br>2. Other phone connects to it<br>3. Use WebRTC to connect directly',
+ connecting:'Connecting to server…',roomCreated:'Room created — share the code with your friend',
+ codeCopied:'Code copied',roomCancelled:'Room cancelled',enterCode:'Enter the room code',couldNotCreate:'Could not create room',
+@@ -719,7 +738,9 @@
+ pasteHost:'Вставьте код от хоста:',
+ hostHint:'1. Скопируйте этот код и отправьте второму игроку.\n2. Он нажимает «Присоединиться», вставляет код и отправляет вам свой код ответа.\n3. Вставьте ответ ниже и нажмите «Подключить».',
+ guestHint:'Скопируйте этот код ответа и отправьте хосту. Игра начнётся автоматически после его подключения.',
+-tipsHtml:'<b>💡 Подсказки:</b><br>• Создайте комнату и отправьте код другу<br>• Для игры рядом (один WiFi) просто используйте один и тот же код<br>• Своё время: задайте минуты и инкремент до создания',
++tipsHtml:'<b>💡 Подсказки:</b><br>• Создайте комнату и отправьте код другу<br>• Друг вводит код и нажимает «Войти» — игра начнётся автоматически<br>• Своё время: задайте минуты и инкремент до создания',
++tagline:'Онлайн · Офлайн · с компьютером',
++codeSanitized:'В коде комнаты — только латинские буквы и цифры',
+ localHtml:'<b>📱 Как играть офлайн:</b><br>1. Один телефон создаёт точку доступа<br>2. Другой подключается к ней<br>3. Соединение идёт напрямую (WebRTC)',
+ connecting:'Подключение к серверу…',roomCreated:'Комната создана — отправьте код другу',
+ codeCopied:'Код скопирован',roomCancelled:'Комната отменена',enterCode:'Введите код комнаты',couldNotCreate:'Не удалось создать комнату',
+@@ -1089,36 +1110,92 @@
+ };
+ const O={uid:store.get('chess.uid',null)||(()=>{const u='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set('chess.uid',u);return u})(),nick:store.get('chess.nick','Player'),mode:null,code:null,color:null,roomRef:null,room:null,entered:false,serverOffset:0,claimed:false,lastReset:0,tbSeen:0,chatSeen:0,busy:false,rtc:null,dc:null};
+ function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+-async function initFirebase(){if(FB.db)return FB.db;toast(L('connecting'));await loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js');let authErr=null;for(const url of FB.urls){let app=null;try{app=firebase.initializeApp({apiKey:FB.key,projectId:FB.project,databaseURL:url})}catch(e){continue}try{await firebase.auth(app).signInAnonymously()}catch(ae){authErr=ae;try{await app.delete()}catch(_){}continue}try{const db=firebase.database(app);const ok=await new Promise(res=>{const t=setTimeout(()=>res(false),4500);const ref=db.ref('.info/connected');ref.on('value',function cb(v){if(v.val()===true){clearTimeout(t);ref.off('value',cb);res(true)}})});if(ok){FB.db=db;return db}await app.delete()}catch(e){try{await app.delete()}catch(_){}}}if(authErr&&authErr.code==='auth/operation-not-allowed')throw new Error('Anonymous sign-in is disabled. Enable it in Firebase Console: Authentication - Sign-in method - Anonymous, then try again.');if(authErr)throw new Error('Sign-in failed: '+(authErr.code||authErr.message));throw new Error('db unreachable')}
++async function initFirebase(){if(FB.db)return FB.db;toast(L('connecting'));await loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js');await Promise.all([loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js'),loadScript('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js')]);let authErr=null;for(const url of FB.urls){let app=null;try{app=firebase.initializeApp({apiKey:FB.key,projectId:FB.project,databaseURL:url})}catch(e){continue}try{await firebase.auth(app).signInAnonymously()}catch(ae){authErr=ae;try{await app.delete()}catch(_){}continue}try{const db=firebase.database(app);const ok=await new Promise(res=>{const t=setTimeout(()=>res(false),4500);const ref=db.ref('.info/connected');ref.on('value',function cb(v){if(v.val()===true){clearTimeout(t);ref.off('value',cb);res(true)}})});if(ok){FB.db=db;return db}await app.delete()}catch(e){try{await app.delete()}catch(_){}}}if(authErr&&authErr.code==='auth/operation-not-allowed')throw new Error('Anonymous sign-in is disabled. Enable it in Firebase Console: Authentication - Sign-in method - Anonymous, then try again.');if(authErr)throw new Error('Sign-in failed: '+(authErr.code||authErr.message));throw new Error('db unreachable')}
+ function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[(Math.random()*A.length)|0];return s}
++function sanitizeCode(s){return String(s||'').trim().toUpperCase().replace(/[^A-Z0-9_\-]/g,'').slice(0,16)}
+ function roomMoves(room){if(!room||!room.moves)return[];return Object.keys(room.moves).map(Number).sort((a,b)=>a-b).map(k=>room.moves[k])}
+-function showWaitingUI(code){const el=$('onlineStatus');el.classList.remove('hidden');el.innerHTML=L('roomCodeLbl')+'<b class="roomCode">'+esc(code)+'</b> <button class="mini" id="btnCopyCode">'+L('copy')+'</button><br>'+L('waiting')+' <button class="mini" id="btnCancelRoom">'+L('cancel')+'</button>';$('btnCopyCode').onclick=()=>{try{navigator.clipboard.writeText(code);toast(L('codeCopied'))}catch(e){toast(code)}};$('btnCancelRoom').onclick=()=>{if(O.roomRef){try{O.roomRef.remove()}catch(e){}}leaveOnline();el.classList.add('hidden');toast(L('roomCancelled'))}}
++function showWaitingUI(code){const el=$('onlineStatus');el.classList.remove('hidden');el.innerHTML='<div class="waitLbl">'+L('roomCodeLbl')+'</div><b class="roomCode big" id="roomCodeBig">'+esc(code)+'</b><button class="mini primary" id="btnCopyCode">'+L('copy')+'</button><div class="waitRow"><span class="waitDots"><i></i><i></i><i></i></span><span>'+L('waiting')+'</span><button class="mini" id="btnCancelRoom">'+L('cancel')+'</button></div>';const doCopy=()=>{try{navigator.clipboard.writeText(code);toast(L('codeCopied'))}catch(e){toast(code)}};$('btnCopyCode').onclick=doCopy;$('roomCodeBig').onclick=doCopy;$('btnCancelRoom').onclick=()=>{leaveOnline(true);el.classList.add('hidden');toast(L('roomCancelled'))}}
+ 
+-$('btnCreateRoom').onclick=async()=>{if(O.busy)return;O.busy=true;O.nick=$('nickInput').value.trim()||'Player';store.set('chess.nick',O.nick);try{const db=await initFirebase();let code=$('roomNameInput').value.trim().toUpperCase()||genCode(),ref=db.ref('rooms/'+code);for(let i=0;i<3;i++){const s=await ref.once('value');if(!s.exists())break;code=$('roomNameInput').value.trim().toUpperCase()||genCode();ref=db.ref('rooms/'+code)}const customMin=parseInt($('customMinInput').value)||10;const customInc=parseInt($('customIncInput').value)||0;const res=await ref.transaction(cur=>{if(cur)return;return{v:1,status:'waiting',createdAt:firebase.database.ServerValue.TIMESTAMP,clock:{on:true,base:customMin,inc:customInc},players:{},moveCount:0,roomName:$('roomNameInput').value.trim()||''}});if(!res.committed){toast(L('couldNotCreate'));return}const color=S.color==='white'?'w':S.color==='black'?'b':(Math.random()<.5?'w':'b');await ref.child('players/'+color).set({uid:O.uid,name:O.nick});O.mode='host';O.code=code;O.color=color;O.roomRef=ref;O.entered=false;showWaitingUI(code);subscribeRoom();toast(L('roomCreated'))}catch(e){toast(L('connFailed'))}finally{O.busy=false}};
+-
+-$('btnJoinRoom').onclick=async()=>{if(O.busy)return;const code=$('joinInput').value.trim().toUpperCase();if(code.length<1){toast(L('enterCode'));return}O.busy=true;O.nick=$('nickInput').value.trim()||'Player';store.set('chess.nick',O.nick);try{const db=await initFirebase();const ref=db.ref('rooms/'+code);let joinedColor=null;const res=await ref.transaction(room=>{if(!room)return;if(room.status==='waiting'){const tw=room.players&&room.players.w,tb=room.players&&room.players.b;if(tw&&tb)return;const c=tw?'b':'w';room.players=room.players||{};room.players[c]={uid:O.uid,name:O.nick};room.status='playing';room.startedAt=firebase.database.ServerValue.TIMESTAMP;room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP;room.clocks={w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000};joinedColor=c}else if(room.status==='playing'){const mine=['w','b'].some(c=>room.players&&room.players[c]&&room.players[c].uid===O.uid);if(!mine)return}else return;return room});if(!res.committed){toast(L('roomNotFound'));return}O.mode='guest';O.code=code;O.roomRef=ref;O.entered=false;const snap=await ref.once('value');const room=snap.val();O.room=room;subscribeRoom();enterOnlineGame(room)}catch(e){toast(L('connFailed'))}finally{O.busy=false}};
++$('btnCreateRoom').onclick=async()=>{
++if(O.busy)return;O.busy=true;const btn=$('btnCreateRoom');btn.disabled=true;
++O.nick=$('nickInput').value.trim()||'Player';store.set('chess.nick',O.nick);
++try{
++const db=await initFirebase();
++const rawName=$('roomNameInput').value.trim();
++const code0=sanitizeCode(rawName);
++if(rawName&&code0!==rawName.replace(/\s+/g,'').toUpperCase())toast(L('codeSanitized'));
++const roomName=rawName.slice(0,30);
++const customMin=Math.max(1,Math.min(60,parseInt($('customMinInput').value,10)||10));
++const customInc=Math.max(0,Math.min(60,parseInt($('customIncInput').value,10)||0));
++const color=S.color==='white'?'w':S.color==='black'?'b':(Math.random()<.5?'w':'b');
++let ref=null,finalCode=null,res=null;
++for(let attempt=0;attempt<3;attempt++){
++const code=(attempt===0&&code0)?code0:genCode();
++const r=db.ref('rooms/'+code);
++const pre=await r.once('value');
++if(pre.exists())continue;
++res=await r.transaction(cur=>{if(cur)return;return{v:1,status:'waiting',createdAt:firebase.database.ServerValue.TIMESTAMP,clock:{on:true,base:customMin,inc:customInc},players:{[color]:{uid:O.uid,name:O.nick}},moveCount:0,roomName}});
++if(res.committed){ref=r;finalCode=code;break}}
++if(!ref){toast(L('couldNotCreate'));return}
++O.mode='host';O.code=finalCode;O.color=color;O.roomRef=ref;O.entered=false;
++O.room=res&&res.snapshot?res.snapshot.val():null;
++showWaitingUI(finalCode);subscribeRoom();toast(L('roomCreated'))
++}catch(e){toast(errMsg(e))}finally{O.busy=false;btn.disabled=false}};
++
++$('btnJoinRoom').onclick=async()=>{
++if(O.busy)return;
++const code=sanitizeCode($('joinInput').value);
++if(!code){toast(L('enterCode'));return}
++O.busy=true;const btn=$('btnJoinRoom');btn.disabled=true;
++O.nick=$('nickInput').value.trim()||'Player';store.set('chess.nick',O.nick);
++try{
++const db=await initFirebase();
++const ref=db.ref('rooms/'+code);
++const res=await ref.transaction(room=>{
++if(!room)return null;
++if(room.status==='waiting'){
++const tw=room.players&&room.players.w,tb=room.players&&room.players.b;
++if(tw&&tb)return;
++const c=tw?'b':'w';
++room.players=room.players||{};
++room.players[c]={uid:O.uid,name:O.nick};
++room.status='playing';
++room.startedAt=firebase.database.ServerValue.TIMESTAMP;
++room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP;
++room.clocks={w:((room.clock&&room.clock.base)||0)*60000,b:((room.clock&&room.clock.base)||0)*60000}
++}else if(room.status==='playing'){
++const mine=['w','b'].some(c=>room.players&&room.players[c]&&room.players[c].uid===O.uid);
++if(!mine)return
++}else return;
++return room});
++const room=(res.committed&&res.snapshot)?res.snapshot.val():null;
++if(!room||room.status!=='playing'){toast(L('roomNotFound'));return}
++O.mode='guest';O.code=code;O.roomRef=ref;O.entered=false;O.room=room;
++subscribeRoom();
++enterOnlineGame(room)
++}catch(e){toast(errMsg(e))}finally{O.busy=false;btn.disabled=false}};
+ 
+ let infoBound=false;
+ function subscribeRoom(){if(!O.roomRef)return;O.roomRef.on('value',s=>{const room=s.exists()?s.val():null;O.room=room;if(!room){if(G.mode==='online'){toast(L('roomClosed'));leaveOnline();showScreen('menu')}return}if(G.screen==='menu'&&O.mode==='host'){if(room.status==='playing'&&room.players&&room.players.w&&room.players.b)enterOnlineGame(room)}else if(G.mode==='online'){reconcileRoom(room)}});if(infoBound)return;infoBound=true;const db=O.roomRef.database;db.ref('.info/serverTimeOffset').on('value',v=>O.serverOffset=v.val()||0);db.ref('.info/connected').on('value',v=>{if(v.val()===true&&O.roomRef&&O.color){const p=O.roomRef.child('presence/'+O.color);p.onDisconnect().set(true);p.set(false)}})}
+@@ -1114,7 +1136,7 @@
+ 
+ function enterOnlineGame(room){if(O.entered||!room)return;const ps=room.players||{};let color=null;for(const c of['w','b'])if(ps[c]&&ps[c].uid===O.uid)color=c;if(!color){toast(L('notAPlayer'));return}O.entered=true;O.room=room;O.color=color;O.claimed=false;O.lastReset=0;O.tbSeen=0;O.chatSeen=0;const base=room.clock?room.clock.base||0:0,inc=room.clock?room.clock.inc||0:0;newGame({mode:'online',level:1,color,clockMin:base,incSec:inc,randomColor:false},{noAI:true});G.clockOn=!!(room.clock&&room.clock.on);if(room.clocks)G.clocks={...room.clocks};let rg=0;for(const rm of roomMoves(room)){if(G.over||++rg>1000)break;const m=G.legalCache.find(x=>x.from===rm.from&&x.to===rm.to&&((x.promo||'')===(rm.promo||'')));if(m)pushMove(m,{remote:true,silent:true})}updateBars();render();updateTakebackBtn();if(room.result){G.over=room.result;endGame()}toast(LF('connectedPlay',{c:L(color==='w'?'white':'black')}))}
+ 
+-function reconcileRoom(room){if(G.mode!=='online'||G.screen!=='game')return;const moves=roomMoves(room);if(moves.length<G.history.length)truncateHistory(moves.length);let guard=0;while(G.history.length<moves.length&&!G.over&&guard++<500){const rm=moves[G.history.length];const m=G.legalCache.find(x=>x.from===rm.from&&x.to===rm.to&&((x.promo||'')===(rm.promo||'')));if(!m)break;pushMove(m,{remote:true})}if(room.clocks&&room.clock&&room.clock.on)G.clocks={...room.clocks};if(room.result&&!G.over){G.over=room.result;endGame()}if(room.reset&&(room.reset.at||0)>(O.lastReset||0)){O.lastReset=room.reset.at;O.color=O.color==='w'?'b':'w';O.claimed=false;hideBanner();const base=room.clock?room.clock.base||0:0,inc=room.clock?room.clock.inc||0:0;newGame({mode:'online',level:1,color:O.color,clockMin:base,incSec:inc,randomColor:false},{noAI:true});G.clockOn=!!(room.clock&&room.clock.on);toast(L('rematchToast'))}if(room.takeback&&room.takeback.by!==O.color&&(room.takeback.at||0)>(O.tbSeen||0)){O.tbSeen=room.takeback.at;confirmDlg(L('tbAskOnline')).then(ok=>takebackRespond(ok))}updateChatBadge(room);updateBars();updateTakebackBtn()}
++function reconcileRoom(room){if(G.mode!=='online'||G.screen!=='game')return;const moves=roomMoves(room);if(moves.length<G.history.length)truncateHistory(moves.length);let guard=0;while(G.history.length<moves.length&&!G.over&&guard++<500){const rm=moves[G.history.length];const m=G.legalCache.find(x=>x.from===rm.from&&x.to===rm.to&&((x.promo||'')===(rm.promo||'')));if(!m)break;pushMove(m,{remote:true})}if(room.clocks&&room.clock&&room.clock.on)G.clocks={...room.clocks};if(room.result&&!G.over){G.over=room.result;endGame()}if(room.reset&&(room.reset.at||0)>(O.lastReset||0)){O.lastReset=room.reset.at;const mineC=['w','b'].find(c=>room.players&&room.players[c]&&room.players[c].uid===O.uid);if(mineC)O.color=mineC;O.claimed=false;hideBanner();const base=room.clock?room.clock.base||0:0,inc=room.clock?room.clock.inc||0:0;newGame({mode:'online',level:1,color:O.color,clockMin:base,incSec:inc,randomColor:false},{noAI:true});G.clockOn=!!(room.clock&&room.clock.on);toast(L('rematchToast'))}if(room.takeback&&room.takeback.by!==O.color&&(room.takeback.at||0)>(O.tbSeen||0)){O.tbSeen=room.takeback.at;confirmDlg(L('tbAskOnline')).then(ok=>takebackRespond(ok))}updateChatBadge(room);updateBars();updateTakebackBtn()}
+ 
+ function truncateHistory(n){while(G.history.length>n){const h=G.history.pop();G.st=cloneState(h.snapshot)}rebuildPosMap();G.legalCache=legalMoves(G.st);G.lastMove=G.history.length?G.history[G.history.length-1].m:null;G.selected=-1;G.legalTargets=[];G.hint=null;render();updateBars();buildMovesList()}
+@@ -1132,10 +1154,10 @@
+ function onlineClocks(){const room=O.room;if(!room||!room.clocks)return{...G.clocks};const now=Date.now()+(O.serverOffset||0);const elapsed=Math.max(0,now-(room.lastMoveAt||now));const out={w:room.clocks.w,b:room.clocks.b};out[G.st.turn]-=elapsed;return out}
+ 
+-function claimResult(result){if(G.mode==='local'){sendLocal({type:'over',over:result});return}if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room||room.result)return;room.result=Object.assign({},result,{ts:firebase.database.ServerValue.TIMESTAMP});room.status='over';return room})}
++function claimResult(result){if(G.mode==='local'){sendLocal({type:'over',over:result});return}if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room)return null;if(room.result)return;room.result=Object.assign({},result,{ts:firebase.database.ServerValue.TIMESTAMP});room.status='over';return room})}
+ function claimTimeout(){if(G.over)return;if(G.mode==='local'){G.over={type:'timeout',winner:G.st.turn==='w'?'b':'w'};sendLocal({type:'over',over:G.over});endGame();return}if(O.claimed)return;O.claimed=true;claimResult({type:'timeout',winner:G.st.turn==='w'?'b':'w'})}
+ function updateTakebackBtn(){const b=$('btnTakeback');if(G.mode==='local'){b.textContent=L('takeback');b.style.opacity=G.over?.4:1;b.disabled=!!G.over;return}if(G.mode!=='online')return;const own=O.room&&O.room.takeback&&O.room.takeback.by===O.color;const can=!G.over&&O.room&&!O.room.result&&G.st.turn===O.color&&G.history.length>=2;b.textContent=own?L('tbCancel'):L('takeback');b.style.opacity=(can||own)?1:.4;b.disabled=!(can||own)}
+ $('btnTakeback').onclick=()=>{if(G.mode==='local'){if(!O.dc||O.dc.readyState!=='open'){toast(L('noConnection'));return}if(G.over)return;sendLocal({type:'tbReq'});toast(L('tbSent'));return}if(!O.roomRef)return;if(O.room&&O.room.takeback&&O.room.takeback.by===O.color){O.roomRef.child('takeback').set(null);return}if(!G.over&&O.room&&!O.room.result&&!O.room.takeback&&G.st.turn===O.color&&G.history.length>=2){O.roomRef.transaction(room=>{if(!room||room.result||room.takeback)return;room.takeback={by:O.color,at:firebase.database.ServerValue.TIMESTAMP};return room});toast(L('tbSent'))}};
+-function takebackRespond(accept){if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room||!room.takeback)return;if(accept){const n=room.moveCount||0;if(n>=2&&room.moves){const rec=room.moves[n-3];delete room.moves[n-1];delete room.moves[n-2];room.moveCount=n-2;if(room.clock&&room.clock.on){room.clocks=rec?{w:rec.cw,b:rec.cb}:{w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000}}room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP}}room.takeback=null;return room})}
++function takebackRespond(accept){if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room)return null;if(!room.takeback)return;if(accept){const n=room.moveCount||0;if(n>=2&&room.moves){const rec=room.moves[n-3];delete room.moves[n-1];delete room.moves[n-2];room.moveCount=n-2;if(room.clock&&room.clock.on){room.clocks=rec?{w:rec.cw,b:rec.cb}:{w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000}}room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP}}room.takeback=null;return room})}
+ $('btnResign').onclick=async()=>{if(G.over)return;if(!await confirmDlg(L('resignQ')))return;if(G.mode==='local'){G.over={type:'resign',winner:O.color==='w'?'b':'w'};sendLocal({type:'over',over:G.over});endGame();return}claimResult({type:'resign',winner:O.color==='w'?'b':'w'})};
+-function onlineRematch(){if(G.mode==='local'){if(!O.dc||O.dc.readyState!=='open'){toast(L('connLost'));return}const nc=O.color==='w'?'b':'w';sendLocal({type:'gameState',color:nc,clock:{base:G.baseMin,inc:G.incSec}});startLocalGame(nc,G.baseMin,G.incSec);return}if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room||!room.result)return;room.moves={};room.moveCount=0;room.result=null;room.takeback=null;room.status='playing';room.clocks={w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000};room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP;if(room.players){const w=room.players.w;room.players.w=room.players.b;room.players.b=w}room.reset={at:firebase.database.ServerValue.TIMESTAMP};return room})}
+-function leaveOnline(){if(O.roomRef){try{const room=O.room,opp=O.color==='w'?'b':'w';if(room&&room.result&&(!room.presence||room.presence[opp]===true)){const rts=room.result.ts||0;if(!rts||Date.now()+(O.serverOffset||0)-rts>60000)O.roomRef.remove();else{try{O.roomRef.child('presence/'+O.color).set(true)}catch(e){}}}else if(O.color){try{O.roomRef.child('presence/'+O.color).set(true)}catch(e){}}}catch(e){}try{O.roomRef.off()}catch(e){}}O.mode=null;O.code=null;O.room=null;O.roomRef=null;O.entered=false;O.lastReset=0;O.tbSeen=0;O.chatSeen=0;O.claimed=false;localChat=[];localSeen=0;if(O.dc){try{O.dc.close()}catch(e){}O.dc=null}if(O.rtc){try{O.rtc.close()}catch(e){}O.rtc=null}}
++function onlineRematch(){if(G.mode==='local'){if(!O.dc||O.dc.readyState!=='open'){toast(L('connLost'));return}const nc=O.color==='w'?'b':'w';sendLocal({type:'gameState',color:nc,clock:{base:G.baseMin,inc:G.incSec}});startLocalGame(nc,G.baseMin,G.incSec);return}if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room)return null;if(!room.result)return;room.moves={};room.moveCount=0;room.result=null;room.takeback=null;room.status='playing';room.clocks={w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000};room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP;if(room.players){const w=room.players.w;room.players.w=room.players.b;room.players.b=w}room.reset={at:firebase.database.ServerValue.TIMESTAMP};return room})}
++function leaveOnline(del){if(O.roomRef){const ref=O.roomRef;try{const room=O.room,opp=O.color==='w'?'b':'w';if(!room){/* room already deleted — write nothing, do not recreate the node */}else if(del){try{ref.remove()}catch(e){}}else if(room.result&&(!room.presence||room.presence[opp]===true)){const rts=room.result.ts||0;if(!rts||Date.now()+(O.serverOffset||0)-rts>60000){try{ref.remove()}catch(e){}}else{try{ref.child('presence/'+O.color).set(true)}catch(e){}}}else if(O.color){try{ref.child('presence/'+O.color).set(true)}catch(e){}}}catch(e){}try{ref.off()}catch(e){}}O.mode=null;O.code=null;O.room=null;O.roomRef=null;O.entered=false;O.lastReset=0;O.tbSeen=0;O.chatSeen=0;O.claimed=false;localChat=[];localSeen=0;if(O.dc){try{O.dc.close()}catch(e){}O.dc=null}if(O.rtc){try{O.rtc.close()}catch(e){}O.rtc=null}}
+ 
+ function chatCount(room){return room&&room.chat?Object.keys(room.chat).length:0}
