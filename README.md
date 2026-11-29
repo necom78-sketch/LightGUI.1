@@ -28,8 +28,7 @@ A lightweight chess app in a single `index.html`: play vs a built-in engine, 2 p
 
 ## 📲 Установка
 
-- **Android APK** — скачивайте свежий `Chess.apk` из [Releases](../../releases)
-- **Веб-версия** — откройте [GitHub Pages](https://necom78-sketch.github.io/LightGUI.1/) в браузере любого устройства
+- **Android APK** — скачивайте свежий `Chess.apk` из [Releases](../../releases) и устанавливайте на устройство
 
 ## 🔧 Сборка APK
 
