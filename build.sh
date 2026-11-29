@@ -1,0 +1,43 @@
+#!/bin/bash
+set -e
+
+# ---- web assets ----
+[ -f package.json ] || npm init -y >/dev/null
+npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
+mkdir -p www
+cp index.html www/
+
+# ---- capacitor project ----
+[ -f capacitor.config.json ] || npx cap init Chess just.chess.com --web-dir www
+[ -d android ] || npx cap add android
+grep -q 'android:screenOrientation' android/app/src/main/AndroidManifest.xml || sed -i 's/<activity /<activity android:screenOrientation="portrait" /' android/app/src/main/AndroidManifest.xml
+
+# firebase config (optional: place google-services.json in repo root)
+if [ -f google-services.json ]; then
+  cp google-services.json android/app/google-services.json
+fi
+
+# ---- app icon: gold knight on dark green (adaptive, Android 8+) ----
+R=android/app/src/main/res
+mkdir -p $R/drawable $R/values $R/mipmap-anydpi-v26
+printf '%s' '<resources><color name="chess_bg">#1d211e</color></resources>' > $R/values/chess_icon.xml
+cat > $R/drawable/chess_fg.xml <<'X'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<path android:fillColor="#F6C945" android:pathData="M36 74 C36 60 40 50 47 45 C41.5 47 34.5 45.5 31.5 40.5 C29.8 37.5 31.5 34.2 35.2 33.2 L33.2 25.8 L40.8 28.8 L43.8 20.8 L49.8 26.8 C58.8 21 68.8 26 70.8 35.5 C73.6 47 71 60 68 74 Z M28 88 C28 79 37 73.5 50 73.5 C63 73.5 72 79 72 88 Z"/>
+</vector>
+X
+for n in ic_launcher ic_launcher_round; do
+  printf '%s' '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/chess_bg"/><foreground android:drawable="@drawable/chess_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+done
+
+# ---- build ----
+npx cap sync android
+chmod +x android/gradlew
+(cd android && ./gradlew assembleDebug --no-daemon)
+cp android/app/build/outputs/apk/debug/app-debug.apk Chess.apk
+
+# ---- release ----
+TAG="v$GITHUB_RUN_NUMBER"
+gh release delete "$TAG" --yes 2>/dev/null || true
+git push --delete origin "refs/tags/$TAG" 2>/dev/null || true
+gh release create "$TAG" Chess.apk --repo "$GITHUB_REPOSITORY" --title "Chess APK $TAG" --notes "Download Chess.apk and install it."
