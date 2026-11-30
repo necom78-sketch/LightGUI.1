@@ -531,7 +531,8 @@ const KILL=[];for(let i=0;i<256;i++)KILL.push([null,null]);
 const HIST=new Int32Array(768);
 let repMap=new Map();const pathZ=[];
 function scoreMv(m){let s=0;if(m.captured)s+=10*VAL[m.captured.toLowerCase()]-VAL[m.piece.toLowerCase()];if(m.promo)s+=VAL[m.promo.toLowerCase()]||900;return s}
-function orderMoves(moves,ttm,ply){for(let i=0;i<moves.length;i++){const m=moves[i];let s;if(ttm&&m.from===ttm.from&&m.to===ttm.to&&(m.promo||'')===​(ttm.promo||''))s=2e9;else if(m.captured){s=1e6+10*VAL[m.captured.toLowerCase()]-VAL[m.piece.toLowerCase()];if(m.promo)s+=VAL[m.promo.toLowerCase()]}else if(m.promo)s=1e6+VAL[m.promo.toLowerCase()];else{const ks=KILL[ply]||KILL[255],k1=ks[0],k2=ks[1];s=((k1&&k1.from===m.from&&k1.to===m.to)||(k2&&k2.from===m.from&&k2.to===m.to))?9e5:HIST[PIdx[m.piece]*64+m.to]}m.o=s}moves.sort((a,b)=>b.o-a.o)}
+function samePromo(a,b){const x=a.promo||'',y=b.promo||'';return x===y}
+function orderMoves(moves,ttm,ply){for(let i=0;i<moves.length;i++){const m=moves[i];let s;if(ttm&&m.from===ttm.from&&m.to===ttm.to&&samePromo(m,ttm))s=2e9;else if(m.captured){s=1e6+10*VAL[m.captured.toLowerCase()]-VAL[m.piece.toLowerCase()];if(m.promo)s+=VAL[m.promo.toLowerCase()]}else if(m.promo)s=1e6+VAL[m.promo.toLowerCase()];else{const ks=KILL[ply]||KILL[255],k1=ks[0],k2=ks[1];s=((k1&&k1.from===m.from&&k1.to===m.to)||(k2&&k2.from===m.from&&k2.to===m.to))?9e5:HIST[PIdx[m.piece]*64+m.to]}m.o=s}moves.sort((a,b)=>b.o-a.o)}
 function ttProbe(z1,z2,depth,alpha,beta,ply){const e=TT.get(z1);if(!e||e.z2!==z2||e.depth<depth)return null;let s=e.score;if(s>MATE-1000)s-=ply;else if(s<-MATE+1000)s+=ply;if(e.flag===0)return s;if(e.flag===1&&s<=alpha)return s;if(e.flag===2&&s>=beta)return s;return null}
 function ttStore(z1,z2,depth,score,flag,move,ply){if(TT.size>150000)TT.clear();let s=score;if(s>MATE-1000)s+=ply;else if(s<-MATE+1000)s-=ply;TT.set(z1,{z2,depth,score:s,flag,move})}
 function hasNP(st){const w=st.turn==='w';for(let s=0;s<64;s++){const p=st.board[s];if(!p||(p<'a')!==w)continue;const t=p.toUpperCase();if(t!=='P'&&t!=='K')return true}return false}
@@ -683,7 +684,7 @@ setTimeout(step,0)}
 step()}
 setTimeout(iterDepth,10)}
 `;
-function sanFor(m,prevLegal,result){if(m.castle==='K'||m.castle==='k')return'O-O'+result;if(m.castle==='Q'||m.castle==='q')return'O-O-O'+result;const t=m.piece.toUpperCase();let s='';if(t!=='P'){s=t;const others=prevLegal.filter(x=>x.piece===m.piece&&x.to===m.to&&x.from!==m.from);if(others.length){const sf=others.some(x=>(x.from&7)===(m.from&7));const sr=others.some(x=>(x.from>>3)===(m.from>>3));if(!sf)s+=FILES[m.from&7];else if(!sr)s+=String(8-(m.from>>3));else s+=FILES[m.from&7]+String(8-(m.from>>3))}}if(m.captured){if(t==='P')s+=FILES[m.from&7];s+='x'}s+=FILES[m.to&7]+String(8-(m.to>>3));if(m.promo)s+='='+m.promo;return s+result}
+function sanFor(m,prevLegal,result){if(m.castle==='K'||m.castle==='k')return'O-O'+result;if(m.castle==='Q'||m.castle==='q')return'O-O-O'+result;const t=m.piece.toUpperCase();let s='';if(t!=='P'){s=t;const others=prevLegal.filter(x=>x.piece===m.piece&&x.to===m.to&&x.from!==m.from);if(others.length){const mf=m.from&7,mr=m.from>>3;const sf=others.some(x=>(x.from&7)===mf);const sr=others.some(x=>(x.from>>3)===mr);if(!sf)s+=FILES[m.from&7];else if(!sr)s+=String(8-(m.from>>3));else s+=FILES[m.from&7]+String(8-(m.from>>3))}}if(m.captured){if(t==='P')s+=FILES[m.from&7];s+='x'}s+=FILES[m.to&7]+String(8-(m.to>>3));if(m.promo)s+='='+m.promo;return s+result}
 
 // ---- Opening book (gives variety and strong openings at every level) ----
 function sqStr(s){return FILES[s&7]+(8-(s>>3))}
@@ -1207,7 +1208,7 @@ async function initFirebase(){if(FB.db)return FB.db;toast(L('connecting'));await
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[(Math.random()*A.length)|0];return s}
 function sanitizeCode(s){return String(s||'').trim().toUpperCase().replace(/[^A-Z0-9_\-]/g,'').slice(0,16)}
 function roomMoves(room){if(!room||!room.moves)return[];return Object.keys(room.moves).map(Number).sort((a,b)=>a-b).map(k=>room.moves[k])}
-function sameP(a,b){return(a||'')===(b||'')}
+function sameP(a,b){const x=a||'',y=b||'';return x===y}
 function showWaitingUI(code){const el=$('onlineStatus');el.classList.remove('hidden');el.innerHTML='<div class="waitLbl">'+L('roomCodeLbl')+'</div><b class="roomCode big" id="roomCodeBig">'+esc(code)+'</b><button class="mini primary" id="btnCopyCode">'+L('copy')+'</button><div class="waitRow"><span class="waitDots"><i></i><i></i><i></i></span><span>'+L('waiting')+'</span><button class="mini" id="btnCancelRoom">'+L('cancel')+'</button></div>';const doCopy=()=>{try{navigator.clipboard.writeText(code);toast(L('codeCopied'))}catch(e){toast(code)}};$('btnCopyCode').onclick=doCopy;$('roomCodeBig').onclick=doCopy;$('btnCancelRoom').onclick=()=>{leaveOnline(true);el.classList.add('hidden');toast(L('roomCancelled'))}}
 
 $('btnCreateRoom').onclick=async()=>{
