@@ -17,13 +17,26 @@ if [ -f google-services.json ]; then
   cp google-services.json android/app/google-services.json
 fi
 
-# ---- app icon: gold knight on dark green (adaptive, Android 8+) ----
+# ---- app icon: gold Staunton knight on dark green (adaptive, Android 8+) ----
 R=android/app/src/main/res
 mkdir -p $R/drawable $R/values $R/mipmap-anydpi-v26
-printf '%s' '<resources><color name="chess_bg">#1d211e</color></resources>' > $R/values/chess_icon.xml
+printf '%s' '<resources><color name="chess_bg">#1B201B</color></resources>' > $R/values/chess_icon.xml
 cat > $R/drawable/chess_fg.xml <<'X'
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:fillColor="#F6C945" android:pathData="M36 74 C36 60 40 50 47 45 C41.5 47 34.5 45.5 31.5 40.5 C29.8 37.5 31.5 34.2 35.2 33.2 L33.2 25.8 L40.8 28.8 L43.8 20.8 L49.8 26.8 C58.8 21 68.8 26 70.8 35.5 C73.6 47 71 60 68 74 Z M28 88 C28 79 37 73.5 50 73.5 C63 73.5 72 79 72 88 Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<group android:scaleX="0.72" android:scaleY="0.72" android:translateX="17.4" android:translateY="14.8">
+<path android:pathData="M36 74 C36 60 40 50 47 45 C41.5 47 34.5 45.5 31.5 40.5 C29.8 37.5 31.5 34.2 35.2 33.2 L33.2 25.8 L40.8 28.8 L43.8 20.8 L49.8 26.8 C58.8 21 68.8 26 70.8 35.5 C73.6 47 71 60 68 74 Z M28 88 C28 79 37 73.5 50 73.5 C63 73.5 72 79 72 88 Z">
+<aapt:attr name="android:fillColor">
+<gradient android:type="linear" android:x1="0" android:y1="0" android:x2="1" android:y2="1">
+<item android:offset="0" android:color="#FFF8DC7E"/>
+<item android:offset="0.55" android:color="#FFE8B84E"/>
+<item android:offset="1" android:color="#FFB9860C"/>
+</gradient>
+</aapt:attr>
+</path>
+<path android:pathData="M56.5 44 C58 41 59.5 38 60 34.5" android:strokeColor="#FF8A6411" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+<path android:pathData="M57.5 30 C61.5 32.5 64 37 64.5 42" android:strokeColor="#FF8A6411" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+<path android:pathData="M39.5 34.6 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 Z" android:fillColor="#FF1B201B"/>
+</group>
 </vector>
 X
 for n in ic_launcher ic_launcher_round; do
