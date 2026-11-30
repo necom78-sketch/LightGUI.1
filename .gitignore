@@ -1,0 +1,8 @@
+node_modules/
+www/
+android/
+capacitor.config.json
+package.json
+package-lock.json
+Chess.apk
+google-services.json

@@ -2,7 +2,8 @@ name: apk
 
 on:
   push:
-    branches: [main, master]   # keep only your actual default branch
+    branches: [main, master]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Engine perft tests
+        run: node tests/perft.mjs
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,7 +43,7 @@ jobs:
           restore-keys: |
             gradle-
 
-      - name: Build APK + publish release
+      - name: Build APK (+ release on tags / manual runs)
         run: bash build.sh
         env:
           GH_TOKEN: ${{ github.token }}
