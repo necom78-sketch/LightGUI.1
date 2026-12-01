@@ -31,6 +31,9 @@ jobs:
       - name: Engine perft tests
         run: node tests/perft.mjs
 
+      - name: Deep perft tests
+        run: node tests/perft_deep.mjs
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

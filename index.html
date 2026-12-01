@@ -494,6 +494,22 @@ function legalMoves(st){const out=[];for(const m of genMoves(st)){const u=doMove
 function positionKey(st){let k=st.board.map(p=>p||'.').join('')+st.turn;k+=(st.castle.K?'K':'')+(st.castle.Q?'Q':'')+(st.castle.k?'k':'')+(st.castle.q?'q':'');let ep=-1;if(st.ep>=0){const w=st.turn==='w',r=st.ep>>3,c=st.ep&7,pr=w?r+1:r-1,pawn=w?'P':'p';if(pr>=0&&pr<8&&((c>0&&st.board[pr*8+c-1]===pawn)||(c<7&&st.board[pr*8+c+1]===pawn)))ep=st.ep}return k+ep}
 function insufficient(b){const minors=[];for(let s=0;s<64;s++){const p=b[s];if(!p)continue;const t=p.toUpperCase();if(t==='K')continue;if(t==='P'||t==='R'||t==='Q')return false;minors.push({t,sq:s})}if(minors.length<=1)return true;if(minors.length===2&&minors[0].t==='B'&&minors[1].t==='B'){const col=s=>((s>>3)+(s&7))&1;if(col(minors[0].sq)===col(minors[1].sq))return true}return false}
 
+function stateFromFen(fen){try{
+const p=String(fen).trim().split(/\s+/);if(p.length<4)return null;
+const rows=p[0].split('/');if(rows.length!==8)return null;
+const board=new Array(64).fill(null);
+for(let r=0;r<8;r++){let c=0;for(const ch of rows[r]){if(ch>='1'&&ch<='8'){c+=+ch}else if('PNBRQKpnbrqk'.includes(ch)){if(c>7)return null;board[r*8+c]=ch;c++}else return null}if(c!==8)return null}
+let wk=0,bk=0;for(const s of board){if(s==='K')wk++;if(s==='k')bk++}
+if(wk!==1||bk!==1)return null;
+const turn=p[1]==='w'?'w':p[1]==='b'?'b':null;if(!turn)return null;
+const cast=p[2]||'-';if(!/^(K?Q?k?q?|-)$/.test(cast))return null;
+const st={board,turn,castle:{K:cast.includes('K'),Q:cast.includes('Q'),k:cast.includes('k'),q:cast.includes('q')},ep:-1,half:p[4]?Math.max(0,+p[4]||0):0,full:p[5]?Math.max(1,+p[5]||1):1,z1:0,z2:0};
+if(p[3]&&p[3]!=='-'){if(!/^[a-h][36]$/.test(p[3]))return null;st.ep=(8-+p[3][1])*8+'abcdefgh'.indexOf(p[3][0])}
+hashInit(st);return st}catch(e){return null}}
+function toFen(st){let rows=[];for(let r=0;r<8;r++){let s='',e=0;for(let c=0;c<8;c++){const p=st.board[r*8+c];if(p){if(e){s+=e;e=0}s+=p}else e++}if(e)s+=e;rows.push(s)}
+const cast=(st.castle.K?'K':'')+(st.castle.Q?'Q':'')+(st.castle.k?'k':'')+(st.castle.q?'q':'')||'-';
+const ep=st.ep>=0?'abcdefgh'[st.ep&7]+(8-(st.ep>>3)):'-';
+return rows.join('/')+' '+st.turn+' '+cast+' '+ep+' '+st.half+' '+st.full}
 // ---- Evaluation: material + PST + bishop pair + pawn structure + rook files + king safety ----
 const _wCnt=new Int8Array(8),_bCnt=new Int8Array(8),_wMin=new Int8Array(8),_wMax=new Int8Array(8),_bMin=new Int8Array(8),_bMax=new Int8Array(8),_wR=new Int8Array(12),_bR=new Int8Array(12);
 const PASSED=[10,15,25,45,75,120];
@@ -770,7 +786,7 @@ moveToPlay:'{c} to play',moveN:'move {n}',
 pgnTitle:'PGN — game record',pgnSub:'Portable Game Notation',
 movesResult:'{n} moves · result {r}',noMovesYet2:'no moves yet',
 pgnCopied:'PGN copied',pastePgn:'Paste a PGN first',noMovesPgn:'No moves found in PGN',
-badMove:'Invalid or unknown move: {m}',fenUnsupported:'PGN with a custom start position (FEN) is not supported',
+badMove:'Invalid or unknown move: {m}',badFen:'Invalid FEN position',loadFenQ:'Load this FEN position?',fenLoaded:'FEN position loaded',
 loadPgnQ:'Load {n} moves from PGN? Current game will be replaced.',
 pgnLoaded:'PGN loaded · {n} moves',
 forced:'forced move',depth:'depth',nodes:'nodes',thinking:'thinking…',
@@ -843,7 +859,7 @@ moveToPlay:'Ход: {c}',moveN:'ход {n}',
 pgnTitle:'PGN — запись партии',pgnSub:'Портативная шахматная нотация',
 movesResult:'Ходов: {n} · результат {r}',noMovesYet2:'ходов пока нет',
 pgnCopied:'PGN скопирован',pastePgn:'Сначала вставьте PGN',noMovesPgn:'В PGN не найдено ходов',
-badMove:'Неверный или неизвестный ход: {m}',fenUnsupported:'PGN с нестандартной начальной позицией (FEN) не поддерживается',
+badMove:'Неверный или неизвестный ход: {m}',badFen:'Некорректная FEN-позиция',loadFenQ:'Загрузить эту FEN-позицию?',fenLoaded:'FEN-позиция загружена',
 loadPgnQ:'Загрузить {n} ходов из PGN? Текущая партия будет заменена.',
 pgnLoaded:'PGN загружен · ходов: {n}',
 forced:'единственный ход',depth:'глубина',nodes:'узлов',thinking:'думаю…',
@@ -1009,7 +1025,7 @@ function saveInfo(){return{plies:G.history.length,turn:G.st.turn,desc:modeDesc(s
 function renderSavesPanel(){const saves=store.get('chess.saves',[]),el=$('savesList');if(!saves.length){el.innerHTML='<div class="savesEmpty">'+L('noSaves')+'</div>';return}el.innerHTML='';saves.forEach(s=>{const d=document.createElement('button');d.className='saveItem'+(s.id===selectedSaveId?' sel':'');const date=new Date(s.data.ts);const loc=S.lang==='ru'?'ru-RU':'en-US';const when=date.toLocaleDateString(loc)+' '+date.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'});const mv=Math.floor(s.info.plies/2)+1;d.innerHTML=`<span class="si"><span class="a">${s.info.desc}</span><br><span class="b">${when} · ${LF('moveN',{n:mv})} · ${LF('moveToPlay',{c:L(s.info.turn==='w'?'white':'black')})}</span></span><span class="del">✕</span>`;d.onclick=()=>{selectedSaveId=selectedSaveId===s.id?null:s.id;renderSavesPanel();snd('click')};d.querySelector('.del').onclick=e=>{e.stopPropagation();store.set('chess.saves',store.get('chess.saves',[]).filter(x=>x.id!==s.id));if(selectedSaveId===s.id)selectedSaveId=null;renderSavesPanel()};el.appendChild(d)})}
 $('btnSaves').onclick=()=>{const p=$('savesPanel');p.classList.toggle('open');$('btnSaves').textContent=L('savedGames')+(p.classList.contains('open')?' ▴':' ▾');if(p.classList.contains('open')){renderSavesPanel();try{p.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}snd('click')};
 function setContinueLabel(){const a=store.get('chess.autosave',null);$('btnContinue').innerHTML=a&&a.moves&&a.moves.length?L('continueGame')+`<small>${LF('unfinished',{n:Math.floor(a.moves.length/2)+1})}</small>`:L('continueGame')}
-function loadSerialized(d){try{newGame({mode:d.mode,level:d.level,color:d.humanColor,clockMin:d.baseMin,incSec:d.incSec,randomColor:false},{noAI:true});G.pgnSource=d.pgnSource||null;for(const[from,to,promo]of d.moves){const m=G.legalCache.find(x=>x.from===from&&x.to===to&&sameP(x.promo,promo));if(!m)return false;pushMove(m,{silent:true});if(G.over)break}if(d.clocks)G.clocks={...d.clocks};updateBars();render();if(!G.over&&G.mode==='computer'&&G.st.turn!==G.humanColor)aiTurn();scheduleAutosave();return true}catch(e){return false}}
+function loadSerialized(d){try{newGame({mode:d.mode,level:d.level,color:d.humanColor,clockMin:d.baseMin,incSec:d.incSec,randomColor:false},{noAI:true});G.pgnSource=d.pgnSource||null;if(d.pgnSource&&d.pgnSource.fen){const fs=stateFromFen(d.pgnSource.fen);if(!fs)return false;G.st=fs;G.posMap=new Map([[positionKey(G.st),1]]);G.legalCache=legalMoves(G.st);G.lastMove=null;G.flipped=false}for(const[from,to,promo]of d.moves){const m=G.legalCache.find(x=>x.from===from&&x.to===to&&sameP(x.promo,promo));if(!m)return false;pushMove(m,{silent:true});if(G.over)break}if(d.clocks)G.clocks={...d.clocks};updateBars();render();if(!G.over&&G.mode==='computer'&&G.st.turn!==G.humanColor)aiTurn();scheduleAutosave();return true}catch(e){return false}}
 $('btnContinue').onclick=()=>{let data=null,saveId=null;if(selectedSaveId){const saves=store.get('chess.saves',[]);const s=saves.find(x=>x.id===selectedSaveId);if(s){data=s.data;saveId=s.id}}else{data=store.get('chess.autosave',null)}if(!data){toast(L('noSavedGame'));return}if(loadSerialized(data)){if(saveId!=null){store.set('chess.saves',store.get('chess.saves',[]).filter(x=>x.id!==saveId));selectedSaveId=null}}else{showScreen('menu');toast(L('loadFailed'))}};
 
 $('btnStart').onclick=()=>{if(S.opp==='online'||S.opp==='local')return;const lvl=S.level==='custom'?4+Math.max(1,Math.min(10,S.customLevel|0||5)):{easy:1,medium:2,hard:3,expert:4}[S.level]||2;const color=S.color==='white'?'w':S.color==='black'?'b':(Math.random()<.5?'w':'b');const[min,inc]=S.clock==='off'?[0,0]:S.clock==='custom'?[Math.max(1,Math.min(120,S.customMin||10)),Math.max(0,Math.min(60,S.customInc||0))]:S.clock.split('|').map(Number);newGame({mode:S.opp==='two'?'two':'computer',level:lvl,color,clockMin:min,incSec:inc,randomColor:S.color==='random'})};
@@ -1083,7 +1099,7 @@ function pgnHeaders(){
 const d=new Date();const pad=n=>String(n).padStart(2,'0');
 const white=G.mode==='computer'?(G.humanColor==='w'?L('player'):LF('aiName',{l:levelName(G.level)})):(G.mode==='two'?L('white'):(O.color==='w'?O.nick:(O.room&&O.room.players&&O.room.players.w?O.room.players.w.name:L('white'))));
 const black=G.mode==='computer'?(G.humanColor==='b'?L('player'):LF('aiName',{l:levelName(G.level)})):(G.mode==='two'?L('black'):(O.color==='b'?O.nick:(O.room&&O.room.players&&O.room.players.b?O.room.players.b.name:L('black'))));
-return [
+const hs=[
 ['Event','Chess'],
 ['Site','Chess'],
 ['Date',d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())],
@@ -1094,6 +1110,8 @@ return [
 ['TimeControl',(G.clockOn?G.baseMin+'+'+G.incSec:'-')],
 ['PlyCount',String(G.history.length)]
 ];
+if(G.pgnSource&&G.pgnSource.fen)hs.splice(2,0,['SetUp','1'],['FEN',G.pgnSource.fen]);
+return hs;
 }
 function buildPgn() {
 const res=PGN_RESULT();
@@ -1174,16 +1192,20 @@ if(cands.length>1){const pawns=cands.filter(m=>m.piece.toUpperCase()==='P');if(p
 return null}
 async function importPgn(text){
 if(!text||!text.trim()){toast(L('pastePgn'));return}
+const trimmed=text.trim();
+if(!trimmed.includes('[')&&/^[PNBRQKpnbrqk1-8/]+\s+[wb]\s+/.test(trimmed)){const fs=stateFromFen(trimmed);if(!fs){toast(L('badFen'));return}if(!await confirmDlg(L('loadFenQ')))return;newGame({mode:'two',level:1,color:'w',clockMin:0,incSec:0,randomColor:false},{noAI:true});G.st=fs;G.posMap=new Map([[positionKey(G.st),1]]);G.legalCache=legalMoves(G.st);G.flipped=false;G.pgnSource={headers:{},moves:'',fen:toFen(fs)};$('pgnSheet').classList.add('hidden');updateBars();render();buildMovesList();toast(L('fenLoaded'));return}
 const headers={};
 const lines=text.split(/\r?\n/);let li=0;
 for(;li<lines.length;li++){const ln=lines[li].trim();if(!ln)continue;const hm=ln.match(/^\[(\w+)\s+"(.*)"\]\s*$/);if(hm){headers[hm[1]]=hm[2];continue}break}
-if(headers.FEN||headers.SetUp){toast(L('fenUnsupported'));return}
+const startFen=headers.FEN||null;
 const body=pgnStripComments(lines.slice(li).join(' '));
 const tokens=body.split(' ').filter(Boolean);
 const sans=tokens.filter(t=>!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t));
 if(!sans.length){toast(L('noMovesPgn'));return}
 const moves=[];
-let st=initialState();
+let st=startFen?stateFromFen(startFen):initialState();
+if(!st){toast(L('badFen'));return}
+const st0=cloneState(st);
 for(const s of sans){
 const m=sanToMove(s,st);
 if(!m){toast(LF('badMove',{m:s}));return}
@@ -1192,7 +1214,8 @@ const u=doMove(st,m);void u;
 }
 if(!await confirmDlg(LF('loadPgnQ',{n:Math.ceil(moves.length/2)})))return;
 newGame({mode:'two',level:1,color:'w',clockMin:0,incSec:0,randomColor:false},{noAI:true});
-G.pgnSource={headers,moves:sans.join(' ')};
+if(startFen){G.st=cloneState(st0);G.posMap=new Map([[positionKey(G.st),1]]);G.legalCache=legalMoves(G.st);G.lastMove=null;G.flipped=false}
+G.pgnSource={headers,moves:sans.join(' '),fen:startFen};
 for(const mm of moves){
 const m=G.legalCache.find(x=>x.from===mm.from&&x.to===mm.to&&sameP(x.promo,mm.promo));
 if(!m){break}
@@ -1352,15 +1375,15 @@ $('btnResign').onclick=async()=>{if(G.over)return;if(!await confirmDlg(L('resign
 function onlineRematch(){if(G.mode==='local'){if(!O.dc||O.dc.readyState!=='open'){toast(L('connLost'));return}const nc=O.color==='w'?'b':'w';sendLocal({type:'gameState',color:nc,clock:{base:G.baseMin,inc:G.incSec}});startLocalGame(nc,G.baseMin,G.incSec);return}if(!O.roomRef)return;O.roomRef.transaction(room=>{if(!room)return null;if(!room.result)return;room.moves={};room.moveCount=0;room.result=null;room.takeback=null;room.status='playing';room.clocks={w:(room.clock.base||0)*60000,b:(room.clock.base||0)*60000};room.lastMoveAt=firebase.database.ServerValue.TIMESTAMP;if(room.players){const w=room.players.w;room.players.w=room.players.b;room.players.b=w}room.reset={at:firebase.database.ServerValue.TIMESTAMP};return room})}
 function leaveOnline(del){if(O.roomRef){const ref=O.roomRef;try{const room=O.room,opp=O.color==='w'?'b':'w';if(!room){/* room already deleted — write nothing, do not recreate the node */}else if(del){try{ref.remove()}catch(e){}}else if(room.result&&(!room.presence||room.presence[opp]===true)){const rts=room.result.ts||0;if(!rts||Date.now()+(O.serverOffset||0)-rts>60000){try{ref.remove()}catch(e){}}else{try{ref.child('presence/'+O.color).set(true)}catch(e){}}}else if(O.color){try{ref.child('presence/'+O.color).set(true)}catch(e){}}}catch(e){}try{ref.off()}catch(e){}}O.mode=null;O.code=null;O.room=null;O.roomRef=null;O.entered=false;O.lastReset=0;O.tbSeen=0;O.chatSeen=0;O.drawSeen=0;O.drawOwn=false;O.claimed=false;O.waitingClean=false;localChat=[];localSeen=0;if(O.closeTimer){clearTimeout(O.closeTimer);O.closeTimer=0}O.peerLeft=false;O.joinPrompt=false;O.joinErr=null;if(O.dc){O.selfClose=true;try{O.dc.close()}catch(e){}O.dc=null}if(O.rtc){try{O.rtc.close()}catch(e){}O.rtc=null}}
 
-function chatCount(room){return room&&room.chat?Object.keys(room.chat).length:0}
+function chatCount(room){return room&&room.chatSeq||0}
 function updateChatBadge(room){const n=chatCount(room);if($('chatSheet').classList.contains('show')){O.chatSeen=n;$('chatBadge').classList.add('hidden');renderChatList(room)}else{const unread=n-(O.chatSeen||0);$('chatBadge').textContent=unread>0?unread:'';$('chatBadge').classList.toggle('hidden',unread<=0)}}
-function renderChatList(room){const keys=room&&room.chat?Object.keys(room.chat).sort():[];let h='';for(const k of keys.slice(-200)){const m=room.chat[k];const mine=m.color===O.color;h+=`<div class="msg ${mine?'me':''}"><b>${esc(m.name||'Player')}</b>${esc(m.text)}</div>`}const cl1=$('chatList');const nb1=cl1.scrollHeight-cl1.scrollTop-cl1.clientHeight<80;cl1.innerHTML=h||'<div class="empty">'+L('noMessages')+'</div>';if(nb1)cl1.scrollTop=cl1.scrollHeight}
+function renderChatList(room){const keys=room&&room.chat?Object.keys(room.chat).sort((a,b)=>(room.chat[a].seq||0)-(room.chat[b].seq||0)):[];let h='';for(const k of keys.slice(-200)){const m=room.chat[k];const mine=m.color===O.color;h+=`<div class="msg ${mine?'me':''}"><b>${esc(m.name||'Player')}</b>${esc(m.text)}</div>`}const cl1=$('chatList');const nb1=cl1.scrollHeight-cl1.scrollTop-cl1.clientHeight<80;cl1.innerHTML=h||'<div class="empty">'+L('noMessages')+'</div>';if(nb1)cl1.scrollTop=cl1.scrollHeight}
 let localChat=[],localSeen=0;
 function renderLocalChat(){let h='';for(const m of localChat.slice(-200)){const mine=m.color===O.color;h+=`<div class="msg ${mine?'me':''}"><b>${esc(m.name||'Opponent')}</b>${esc(m.text)}</div>`}const cl2=$('chatList');const nb2=cl2.scrollHeight-cl2.scrollTop-cl2.clientHeight<80;cl2.innerHTML=h||'<div class="empty">'+L('noMessages')+'</div>';if(nb2)cl2.scrollTop=cl2.scrollHeight}
 function localChatChanged(){const n=localChat.length;if($('chatSheet').classList.contains('show')){localSeen=n;renderLocalChat()}else{const un=n-localSeen;$('chatBadge').textContent=un>0?un:'';$('chatBadge').classList.toggle('hidden',un<=0)}}
 function toggleChat(){const sh=$('chatSheet'),open=!sh.classList.contains('show');closeSheet();sh.classList.toggle('show',open);if(open){if(G.mode==='local'){localSeen=localChat.length;renderLocalChat()}else{O.chatSeen=chatCount(O.room);renderChatList(O.room)}$('chatBadge').classList.add('hidden');setTimeout(()=>{try{$('chatInput').focus()}catch(e){}},250)}snd('click')}
 function closeChat(){$('chatSheet').classList.remove('show')}
-function sendChat(){const t=$('chatInput').value.trim();if(!t)return;$('chatInput').value='';if(G.mode==='local'){localChat.push({color:O.color,name:O.nick,text:t.slice(0,140)});sendLocal({type:'chat',text:t.slice(0,140)});localChatChanged();return}if(!O.roomRef)return;const cr=O.roomRef.child('chat');cr.push({name:O.nick,color:O.color,text:t.slice(0,140),t:firebase.database.ServerValue.TIMESTAMP});const ch=O.room&&O.room.chat;if(ch){const ks=Object.keys(ch).sort();if(ks.length>260){const rm={};for(const k of ks.slice(0,ks.length-200))rm[k]=null;cr.update(rm)}}}
+function sendChat(){const t=$('chatInput').value.trim();if(!t)return;$('chatInput').value='';if(G.mode==='local'){localChat.push({color:O.color,name:O.nick,text:t.slice(0,140)});sendLocal({type:'chat',text:t.slice(0,140)});localChatChanged();return}if(!O.roomRef)return;const txt=t.slice(0,140),nick=O.nick,col=O.color;O.roomRef.transaction(room=>{if(!room)return null;const seq=(room.chatSeq||0)+1;room.chatSeq=seq;room.chat=room.chat||{};room.chat[seq%200]={name:nick,color:col,text:txt,t:firebase.database.ServerValue.TIMESTAMP,seq};return room})}
 $('btnChat').onclick=toggleChat;$('chatClose').onclick=closeChat;$('chatSend').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 $('joinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnJoinRoom').click()});
 $('roomNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnCreateRoom').click()});

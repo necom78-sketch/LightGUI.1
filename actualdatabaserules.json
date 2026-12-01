@@ -27,6 +27,9 @@
         "roomName": {
           ".validate": "newData.isString() && newData.val().length <= 30"
         },
+        "chatSeq": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && (!data.exists() || newData.val() == data.val() || newData.val() == data.val() + 1)"
+        },
         "clock": {
           ".validate": "newData.hasChildren(['on','base','inc'])",
           "on": {
@@ -119,9 +122,8 @@
           }
         },
         "moves": {
-          ".validate": "newData.numChildren() <= 1000",
           "$idx": {
-            ".validate": "newData.hasChildren(['from','to']) && newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('from').val() >= 0 && newData.child('from').val() < 64 && newData.child('to').val() >= 0 && newData.child('to').val() < 64",
+            ".validate": "$idx.matches(/^([0-9]|[1-9][0-9]|[1-9][0-9][0-9])$/) && newData.hasChildren(['from','to']) && newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('from').val() >= 0 && newData.child('from').val() < 64 && newData.child('to').val() >= 0 && newData.child('to').val() < 64",
             "from": {
               ".validate": "newData.isNumber()"
             },
@@ -144,7 +146,7 @@
         },
         "chat": {
           "$msg": {
-            ".validate": "newData.hasChildren(['name','color','text']) && newData.child('text').isString() && newData.child('text').val().length <= 140 && newData.child('name').isString() && newData.child('name').val().length <= 64 && (newData.child('color').val() == 'w' || newData.child('color').val() == 'b') && root.child('rooms').child($code).child('chat').numChildren() < 300",
+            ".validate": "$msg.matches(/^([0-9]|[1-9][0-9]|1[0-9][0-9])$/) && newData.hasChildren(['name','color','text','seq']) && newData.child('text').isString() && newData.child('text').val().length <= 140 && newData.child('name').isString() && newData.child('name').val().length <= 64 && (newData.child('color').val() == 'w' || newData.child('color').val() == 'b') && newData.child('seq').isNumber()",
             "name": {
               ".validate": "newData.isString() && newData.val().length <= 64"
             },
@@ -156,6 +158,9 @@
             },
             "t": {
               ".validate": "newData.isNumber()"
+            },
+            "seq": {
+              ".validate": "newData.isNumber() && newData.val() >= 1"
             },
             "$other": {
               ".validate": false
