@@ -15,6 +15,9 @@
         "createdAt": {
           ".validate": "newData.isNumber()"
         },
+        "startedAt": {
+          ".validate": "newData.isNumber()"
+        },
         "lastMoveAt": {
           ".validate": "newData.isNumber()"
         },
@@ -30,10 +33,13 @@
             ".validate": "newData.isBoolean()"
           },
           "base": {
-            ".validate": "newData.isNumber() && newData.val() >= 0"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120"
           },
           "inc": {
-            ".validate": "newData.isNumber() && newData.val() >= 0"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+          },
+          "$other": {
+            ".validate": false
           }
         },
         "clocks": {
@@ -42,34 +48,133 @@
           },
           "b": {
             ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$other": {
+            ".validate": false
           }
         },
         "result": {
-          ".validate": "newData.hasChildren(['type']) && (newData.child('type').val() == 'mate' || newData.child('type').val() == 'resign' || newData.child('type').val() == 'timeout' || newData.child('type').val() == 'draw') && (!newData.hasChild('reason') || newData.child('reason').val().length <= 16)"
+          ".validate": "newData.hasChildren(['type']) && (newData.child('type').val() == 'mate' || newData.child('type').val() == 'resign' || newData.child('type').val() == 'timeout' || newData.child('type').val() == 'draw' || newData.child('type').val() == 'stalemate')",
+          "type": {
+            ".validate": "newData.isString()"
+          },
+          "winner": {
+            ".validate": "newData.val() == 'w' || newData.val() == 'b'"
+          },
+          "reason": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         },
         "takeback": {
-          ".validate": "newData.hasChildren(['by','at']) && (newData.child('by').val() == 'w' || newData.child('by').val() == 'b')"
+          ".validate": "newData.hasChildren(['by','at']) && (newData.child('by').val() == 'w' || newData.child('by').val() == 'b')",
+          "by": {
+            ".validate": "newData.val() == 'w' || newData.val() == 'b'"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         },
         "drawOffer": {
-          ".validate": "newData.hasChildren(['by','at']) && (newData.child('by').val() == 'w' || newData.child('by').val() == 'b')"
+          ".validate": "newData.hasChildren(['by','at']) && (newData.child('by').val() == 'w' || newData.child('by').val() == 'b')",
+          "by": {
+            ".validate": "newData.val() == 'w' || newData.val() == 'b'"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         },
         "reset": {
-          ".validate": "newData.hasChildren(['at'])"
+          ".validate": "newData.hasChildren(['at'])",
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         },
         "players": {
           "$color": {
-            ".validate": "($color == 'w' || $color == 'b') && newData.hasChildren(['uid','name']) && newData.child('name').val().length <= 64 && newData.child('uid').val().length <= 64"
+            ".validate": "($color == 'w' || $color == 'b') && newData.hasChildren(['uid','name']) && newData.child('name').isString() && newData.child('name').val().length <= 64 && newData.child('uid').isString() && newData.child('uid').val().length <= 64",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "moves": {
+          ".validate": "newData.numChildren() <= 1000",
           "$idx": {
-            ".validate": "newData.hasChildren(['from','to']) && newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('from').val() >= 0 && newData.child('from').val() < 64 && newData.child('to').val() >= 0 && newData.child('to').val() < 64"
+            ".validate": "newData.hasChildren(['from','to']) && newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('from').val() >= 0 && newData.child('from').val() < 64 && newData.child('to').val() >= 0 && newData.child('to').val() < 64",
+            "from": {
+              ".validate": "newData.isNumber()"
+            },
+            "to": {
+              ".validate": "newData.isNumber()"
+            },
+            "promo": {
+              ".validate": "newData.val() == '' || newData.val() == 'Q' || newData.val() == 'R' || newData.val() == 'B' || newData.val() == 'N'"
+            },
+            "cw": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "cb": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "chat": {
           "$msg": {
-            ".validate": "newData.hasChildren(['name','color','text']) && newData.child('text').val().length <= 140 && newData.child('name').val().length <= 64 && (newData.child('color').val() == 'w' || newData.child('color').val() == 'b')"
+            ".validate": "newData.hasChildren(['name','color','text']) && newData.child('text').isString() && newData.child('text').val().length <= 140 && newData.child('name').isString() && newData.child('name').val().length <= 64 && (newData.child('color').val() == 'w' || newData.child('color').val() == 'b') && root.child('rooms').child($code).child('chat').numChildren() < 300",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "color": {
+              ".validate": "newData.val() == 'w' || newData.val() == 'b'"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 140"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
+        },
+        "presence": {
+          "w": {
+            ".validate": "newData.isBoolean()"
+          },
+          "b": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Full script syntax check
+        run: node tests/syntax.mjs
+
       - name: Engine perft tests
         run: node tests/perft.mjs
 
