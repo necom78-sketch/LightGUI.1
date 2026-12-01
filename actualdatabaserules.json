@@ -5,7 +5,7 @@
     "rooms": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() || data.child('players/w/uid').val() == auth.uid || data.child('players/b/uid').val() == auth.uid || (data.child('status').val() == 'waiting' && newData.child('status').val() == 'playing' && ((data.child('players/w').exists() && newData.child('players/w/uid').val() == data.child('players/w/uid').val() && newData.child('players/b/uid').val() == auth.uid) || (data.child('players/b').exists() && newData.child('players/b/uid').val() == data.child('players/b/uid').val() && newData.child('players/w/uid').val() == auth.uid))))",
+        ".write": "auth != null && (!data.exists() || data.child('players/w/uid').val() == auth.uid || data.child('players/b/uid').val() == auth.uid || (data.child('status').val() == 'waiting' && newData.child('status').val() == 'playing' && ((data.child('players/w').exists() && newData.child('players/w/uid').val() == data.child('players/w/uid').val() && newData.child('players/b/uid').val() == auth.uid) || (data.child('players/b').exists() && newData.child('players/b/uid').val() == data.child('players/b/uid').val() && newData.child('players/w/uid').val() == auth.uid)))) || (auth != null && !newData.exists() && data.child('createdAt').isNumber() && data.child('createdAt').val() < now - 86400000 && ((data.child('status').val() == 'waiting') || (data.child('status').val() == 'over' && (!(data.child('result/ts').isNumber()) || data.child('result/ts').val() < now - 86400000)) || (data.child('status').val() == 'playing' && data.child('lastMoveAt').isNumber() && data.child('lastMoveAt').val() < now - 604800000)))",
         "v": {
           ".validate": "newData.isNumber()"
         },
@@ -181,7 +181,11 @@
         "$other": {
           ".validate": false
         }
-      }
+      },
+      ".read": "auth != null",
+      ".indexOn": [
+        "createdAt"
+      ]
     }
   }
 }
