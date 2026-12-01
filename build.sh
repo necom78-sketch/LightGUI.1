@@ -32,18 +32,18 @@ N="${GITHUB_RUN_NUMBER:-1}"
 sed -i -E "s/versionCode [0-9]+/versionCode $N/" android/app/build.gradle
 sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.0.$N\"/" android/app/build.gradle
 
-# ---- app icon: gold Staunton knight on dark green (adaptive, Android 8+) ----
+# ---- app icon: gold Staunton knight on deep green (adaptive, Android 8+) ----
 R=android/app/src/main/res
 mkdir -p $R/drawable $R/values $R/mipmap-anydpi-v26
-printf '%s' '<resources><color name="chess_bg">#1B201B</color></resources>' > $R/values/chess_icon.xml
+printf '%s' '<resources><color name="chess_bg">#16281C</color></resources>' > $R/values/chess_icon.xml
 cat > $R/drawable/chess_fg.xml <<'X'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<group android:scaleX="0.72" android:scaleY="0.72" android:translateX="17.4" android:translateY="14.8">
-<path android:pathData="M36 74 C36 60 40 50 47 45 C41.5 47 34.5 45.5 31.5 40.5 C29.8 37.5 31.5 34.2 35.2 33.2 L33.2 25.8 L40.8 28.8 L43.8 20.8 L49.8 26.8 C58.8 21 68.8 26 70.8 35.5 C73.6 47 71 60 68 74 Z" android:fillColor="#FFF2C14E"/>
-<path android:pathData="M28 88 C28 79 37 73.5 50 73.5 C63 73.5 72 79 72 88 Z" android:fillColor="#FFD9A82B"/>
-<path android:pathData="M56.5 44 C58 41 59.5 38 60 34.5" android:strokeColor="#FF8A6411" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-<path android:pathData="M57.5 30 C61.5 32.5 64 37 64.5 42" android:strokeColor="#FF8A6411" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-<path android:pathData="M39.5 34.6 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 Z" android:fillColor="#FF1B201B"/>
+<group android:scaleX="0.85" android:scaleY="0.85" android:translateX="9.8" android:translateY="10.1">
+<path android:pathData="M29 88 C29 80 37.5 74.5 50 74.5 C62.5 74.5 71 80 71 88 Z" android:fillColor="#FFD9A82B"/>
+<path android:pathData="M36 74 C36 58 40 49 47.5 44 C42 46 34.5 45 31 40.5 C29.2 37.6 30.8 34 35 33 L33 25.5 L41 28.5 L44 20.5 L50.5 26.5 C59.5 20.5 69.5 25.5 71.5 35 C74 46.5 71 59 68 74 Z" android:fillColor="#FFF2C14E"/>
+<path android:pathData="M57.5 30 C61.5 32.5 64 37 64.5 42" android:strokeColor="#FF8A6411" android:strokeWidth="2.4" android:strokeLineCap="round"/>
+<path android:pathData="M35 33 L41.5 34.8" android:strokeColor="#FF8A6411" android:strokeWidth="2.2" android:strokeLineCap="round"/>
+<path android:pathData="M38.9 34.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 Z" android:fillColor="#FF16281C"/>
 </group>
 </vector>
 X
