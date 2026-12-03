@@ -407,6 +407,7 @@ body[data-pieceStyle="realistic"] .cell .p{transform:rotateX(-50deg);transform-o
 <button data-v="lichess" class="on" data-i18n="lichessPieces">Lichess</button>
 <button data-v="modern" data-i18n="modernPieces">Modern</button>
 <button data-v="realistic" data-i18n="realisticPieces">Realistic</button>
+<button data-v="3d" data-i18n="mega3d">3D</button>
 </div>
 </div>
 <div class="group"><div class="lbl" data-i18n="sound">Sound</div>
@@ -759,7 +760,7 @@ const S=Object.assign({opp:'computer',level:'medium',color:'white',clock:'off',c
 if(!store.get('chess.v2mig')){S.info='off';store.set('chess.v2mig',1);store.set('chess.settings',S)}
 /*__I18N_START__*/
 const T={
-en:{lichessPieces:'Lichess',realisticPieces:'Realistic',chooseLang:'Choose your language',appName:'Chess',
+en:{lichessPieces:'Lichess',realisticPieces:'Realistic',mega3d:'3D',chooseLang:'Choose your language',appName:'Chess',
 computer:'Computer',two:'2 Players',online:'Online',local:'Local',
 difficulty:'Difficulty',easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert',
 playAs:'Play as',white:'White',black:'Black',random:'Random',
@@ -832,7 +833,7 @@ rematchToast:'Rematch — colors swapped',
 noClock:'no clock',modePgn:'PGN import',modeLocal:'Local Game',
 modeVsC:'vs Computer · {l}',mode2:'2 Players'
 },
-ru:{lichessPieces:'Lichess',realisticPieces:'Реалистичные',chooseLang:'Выберите язык',appName:'Шахматы',
+ru:{lichessPieces:'Lichess',realisticPieces:'Реалистичные',mega3d:'3D',chooseLang:'Выберите язык',appName:'Шахматы',
 computer:'Компьютер',two:'2 игрока',online:'Онлайн',local:'Локально',
 difficulty:'Сложность',easy:'Легко',medium:'Средне',hard:'Сложно',expert:'Эксперт',
 playAs:'Играете за',white:'Белые',black:'Чёрные',random:'Случайно',
@@ -1495,6 +1496,84 @@ demoNew();
 sizeDemo();
 showScreen('menu');
 document.addEventListener('DOMContentLoaded',function firstLang(){if(store.get('chess.langChosen',false))return;const dlg=$('langDlg');if(!dlg)return;dlg.classList.remove('hidden');const pick=l=>{S.lang=l;store.set('chess.settings',S);store.set('chess.langChosen',true);applyLang();dlg.classList.add('hidden');snd('click')};$('langEn').onclick=()=>pick('en');$('langRu').onclick=()=>pick('ru')});
+
+// ================= MEGA-REALISTIC 3D MODE =================
+let TD=null;
+function loadThree(){if(typeof THREE!=='undefined')return Promise.resolve(true);
+ return loadScript('three.min.js').catch(function(){return loadScript('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js')}).then(function(){return typeof THREE!=='undefined'}).catch(function(){return false})}
+function update3D(){var want=(S.pieceStyle==='3d')&&G.screen==='game';
+ if(want&&!TD){enable3D()}else if(!want&&TD){disable3D()}else if(TD){TD.resize()}}
+function enable3D(){if(TD)return;loadThree().then(function(ok){
+ if(!ok){toast('3D unavailable');S.pieceStyle='realistic';store.set('chess.settings',S);applySettingsUI();return}
+ try{TD=build3D();TD.on=true;boardEl.style.visibility='hidden';sync3D();TD.loop()}catch(e){TD=null;boardEl.style.visibility='';toast('3D error')}})}
+function disable3D(){if(!TD)return;TD.on=false;cancelAnimationFrame(TD.raf);try{TD.renderer.dispose()}catch(e){}TD.canvas.remove();TD=null;boardEl.style.visibility=''}
+function build3D(){
+ var wrap=$('boardWrap');
+ var cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none';wrap.appendChild(cv);
+ var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ renderer.shadowMap.enabled=!LOWFX;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ var scene=new THREE.Scene();scene.background=new THREE.Color(0x171009);
+ var camera=new THREE.PerspectiveCamera(40,1,.1,200);
+ scene.add(new THREE.HemisphereLight(0xfff2dd,0x2a1c10,1.0));
+ var sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(6,12,5);sun.castShadow=!LOWFX;
+ sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-7;sun.shadow.camera.right=7;sun.shadow.camera.top=7;sun.shadow.camera.bottom=-7;scene.add(sun);
+ var mw=new THREE.MeshStandardMaterial({color:0xf2ead6,roughness:.35,metalness:.05});
+ var mb=new THREE.MeshStandardMaterial({color:0x2b2118,roughness:.4,metalness:.05});
+ var ml=new THREE.MeshStandardMaterial({color:0xd9b98c,roughness:.6});
+ var md=new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.6});
+ var table=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x241608,roughness:.9}));
+ table.rotation.x=-Math.PI/2;table.position.y=-.16;table.receiveShadow=true;scene.add(table);
+ var frame=new THREE.Mesh(new THREE.BoxGeometry(8.7,.14,8.7),new THREE.MeshStandardMaterial({color:0x3a2414,roughness:.7}));
+ frame.position.y=-.08;frame.receiveShadow=true;scene.add(frame);
+ var cellGeo=new THREE.BoxGeometry(1,.12,1);
+ for(var s=0;s<64;s++){var r=s>>3,c=s&7;var m=new THREE.Mesh(cellGeo,((r+c)%2===1)?md:ml);m.position.set(c-3.5,-.06,r-3.5);m.receiveShadow=true;scene.add(m)}
+ var geo={};
+ function lathe(pts){var v=pts.map(function(p){return new THREE.Vector2(p[0],p[1])});return new THREE.LatheGeometry(v,24)}
+ geo.P=lathe([[.30,0],[.32,.04],[.20,.10],[.15,.28],[.20,.36],[.12,.42],[.15,.50],[.10,.56],[0,.60]]);
+ geo.R=lathe([[.34,0],[.36,.05],[.24,.12],[.22,.55],[.30,.6],[.30,.75],[0,.75]]);
+ geo.B=lathe([[.32,0],[.34,.05],[.20,.12],[.14,.4],[.20,.48],[.10,.56],[.12,.66],[.05,.74],[0,.78]]);
+ geo.Q=lathe([[.36,0],[.38,.06],[.24,.14],[.18,.5],[.26,.6],[.16,.7],[.22,.82],[.12,.9],[.08,.98],[0,1.0]]);
+ geo.K=lathe([[.36,0],[.38,.06],[.24,.14],[.18,.55],[.26,.65],[.16,.75],[.2,.88],[.1,.96],[.06,1.04],[0,1.08]]);
+ (function(){var sh=new THREE.Shape();sh.moveTo(-.25,0);sh.lineTo(.25,0);sh.lineTo(.22,.2);sh.quadraticCurveTo(.3,.45,.18,.62);sh.lineTo(.28,.78);sh.lineTo(.12,.74);sh.quadraticCurveTo(.05,.9,-.05,.88);sh.lineTo(-.02,.78);sh.quadraticCurveTo(-.28,.7,-.3,.45);sh.quadraticCurveTo(-.32,.2,-.25,0);
+  var g=new THREE.ExtrudeGeometry(sh,{depth:.26,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2});g.translate(0,0,-.13);geo.N=g})();
+ var pg=new THREE.Group();scene.add(pg);
+ var hl=new THREE.Group();scene.add(hl);
+ var st={theta:(G.flipped?Math.PI:0),phi:.95,radius:11};
+ var T={on:false,canvas:cv,renderer:renderer,scene:scene,camera:camera,geo:geo,mw:mw,mb:mb,pg:pg,hl:hl,st:st,raf:0};
+ T.resize=function(){var w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+ T.cam=function(){var t=st.theta,p=st.phi,r=st.radius;camera.position.set(r*Math.sin(p)*Math.sin(t),r*Math.cos(p),r*Math.sin(p)*Math.cos(t));camera.lookAt(0,0,0)};
+ T.loop=function(){T.cam();renderer.render(scene,camera);T.raf=requestAnimationFrame(T.loop)};
+ T.resize();
+ var down=null,pts=new Map(),pinch=0;
+ cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);down={x:e.clientX,y:e.clientY,moved:false};if(pts.size===2){var a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+ cv.addEventListener('pointermove',function(e){if(!pts.has(e.pointerId))return;var prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){var a=[...pts.values()];var d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch>0)st.radius=Math.max(5,Math.min(20,st.radius*pinch/d));pinch=d;down.moved=true;return}
+  if(down){var dx=e.clientX-prev[0],dy=e.clientY-prev[1];if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;if(down.moved){st.theta-=dx*.005;st.phi=Math.max(.15,Math.min(1.35,st.phi-dy*.005))}}});
+ cv.addEventListener('pointerup',function(e){pts.delete(e.pointerId);pinch=0;var d=down;down=null;if(d&&!d.moved){var rc=cv.getBoundingClientRect();var nx=((e.clientX-rc.left)/rc.width)*2-1,ny=-((e.clientY-rc.top)/rc.height)*2+1;
+  var ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(nx,ny),camera);var pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);var hit=new THREE.Vector3();
+  if(ray.ray.intersectPlane(pl,hit)){var c=Math.round(hit.x+3.5),r=Math.round(hit.z+3.5);if(c>=0&&c<8&&r>=0&&r<8)onSquare(r*8+c)}}});
+ cv.addEventListener('pointercancel',function(e){pts.delete(e.pointerId);down=null});
+ cv.addEventListener('wheel',function(e){e.preventDefault();st.radius=Math.max(5,Math.min(20,st.radius*(1+e.deltaY*.001)))},{passive:false});
+ return T;
+}
+function sync3D(){if(!TD||!TD.on)return;try{
+ var len=G.history.length,k=G.viewIndex==null?len:G.viewIndex;
+ var b=k>=len?G.st.board:G.history[k].snapshot.board;
+ var lm=k>0?G.history[k-1].m:null;
+ while(TD.pg.children.length)TD.pg.remove(TD.pg.children[0]);
+ for(var s=0;s<64;s++){var p=b[s];if(!p)continue;var r=s>>3,c=s&7;
+  var mesh=new THREE.Mesh(TD.geo[p.toUpperCase()],p<'a'?TD.mw:TD.mb);
+  mesh.position.set(c-3.5,0,r-3.5);mesh.castShadow=!LOWFX;TD.pg.add(mesh);
+  if(p.toUpperCase()==='K'){var cr=new THREE.Mesh(new THREE.BoxGeometry(.06,.2,.06),p<'a'?TD.mw:TD.mb);cr.position.set(c-3.5,1.16,r-3.5);TD.pg.add(cr);var cr2=new THREE.Mesh(new THREE.BoxGeometry(.16,.05,.05),p<'a'?TD.mw:TD.mb);cr2.position.set(c-3.5,1.18,r-3.5);TD.pg.add(cr2)}}
+ while(TD.hl.children.length){var o=TD.hl.children[0];TD.hl.remove(o);o.material.dispose()}
+ function mark(sq,color,op){var r=sq>>3,c=sq&7;var m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(c-3.5,.012,r-3.5);TD.hl.add(m)}
+ if(lm){mark(lm.from,0xe9bb3f,.3);mark(lm.to,0xe9bb3f,.35)}
+ if(G.selected>=0){mark(G.selected,0xe9bb3f,.5);for(var t of G.legalTargets)mark(t,0x4db6ff,.4)}
+}catch(e){}}
+(function(){var _r=render;render=function(){_r();if(TD&&TD.on)sync3D()};
+ var _s=showScreen;showScreen=function(n){_s(n);update3D()};
+ var _a=applySettingsUI;applySettingsUI=function(){_a();update3D()}})();
 </script>
 <div id="langDlg" class="hidden"><div class="card"><div class="setHead" style="margin-bottom:6px"><b>Language / Язык</b></div><p class="hint" style="margin:6px 2px 14px;color:var(--mut,#9aa4b2)">Choose your language · Выберите язык</p><div class="rowBtns"><button id="langEn">English</button><button id="langRu" class="primary">Русский</button></div></div></div>
 </body>
