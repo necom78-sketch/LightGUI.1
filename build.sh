@@ -6,6 +6,7 @@ set -e
 npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 >/dev/null
 mkdir -p www
 cp index.html www/
+[ -f three.min.js ] && cp three.min.js www/
 
 # ---- capacitor project ----
 [ -f capacitor.config.json ] || npx cap init Chess just.chess.com --web-dir www
