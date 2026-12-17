@@ -122,4 +122,14 @@ test('Round 3 improvements: wood sound, premoves, analysis sheet, confirmDlg cle
   assert.ok(html.includes('M34.5 74.5'), 'crisp Modern 2D Staunton knight SVG path must be active');
 });
 
-
+test('Round 4 improvements: 3D study room, instanced meshes, sculpted knight, unstretched coord labels, and photo app icon', () => {
+  const iconWebp = join(root, 'assets', 'app_icon.webp');
+  assert.ok(existsSync(iconWebp) && statSync(iconWebp).size > 2000, 'assets/app_icon.webp must exist');
+  assert.ok(html.includes('href="assets/app_icon.webp"') && html.includes('src="assets/app_icon.webp"'), 'favicon and menu logo must use app_icon.webp');
+  assert.ok(html.includes('function buildKnightHeadParts('), 'parametric 3D Staunton knight sculptor must exist');
+  assert.ok(html.includes('function buildStudyRoom('), '3D parlor study room & chess table builder must exist');
+  assert.ok(html.includes('new THREE.InstancedMesh('), '3D pieces must use GPU instancing');
+  assert.ok(html.includes('worldH=8*(pxH/2048)'), '3D coordinate strip aspect ratio must match canvas 1:1');
+  assert.ok(!html.includes('x.scale(1.45,1)'), 'stretched coordinate text scaling must be removed');
+  assert.ok(html.includes('Math.round(dg.slot.x+3.5)'), '3D drag-drop must use lifted piece board coordinates');
+});
