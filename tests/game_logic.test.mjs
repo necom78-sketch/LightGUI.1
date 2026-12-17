@@ -57,7 +57,7 @@ test('FEN round-trip and legal moves for castling, promotion, and en passant', (
 test('AI finds mate-in-1 cleanly', async () => {
   // Scholar-style mate in 1: White Queen on f3, Bishop on c4 vs Black King on e8
   const st = api.stateFromFen('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3');
-  const chosen = await new Promise((res) => api.thinkMoveSync(st, 2, res));
+  const chosen = await new Promise((res) => api.thinkMoveSync(st, 3, res));
   assert.ok(chosen, 'engine must return a move');
   const legal = api.legalMoves(st);
   const san = api.sanFor(chosen, legal, '#');
@@ -83,3 +83,12 @@ test('Realistic 2D asset files are present and non-empty', () => {
     assert.ok(statSync(fp).size > 2000, `asset unexpectedly tiny: ${name}`);
   }
 });
+
+test('Round 2 fixes: editable PGN/FEN import, Eval book keys, lastEngineInfo, and 3D highlight textures', () => {
+  assert.ok(html.includes('t.readOnly=false'), 'pgnText must be editable when modal opens');
+  assert.ok(html.includes("book:'book'") && html.includes("book:'теория'"), 'book i18n labels must exist');
+  assert.ok(html.includes('let lastEngineInfo=null'), 'lastEngineInfo state must be tracked');
+  assert.ok(html.includes("makeHlTex('dot')") && html.includes("makeHlTex('cap')"), '3D dot and capture ring textures must exist');
+  assert.ok(html.includes('#dlg{position:fixed;inset:0;z-index:95;') && html.includes('z-index:100;pointer-events:none'), 'confirm dialog and toast must stack above PGN/Settings modals');
+});
+
