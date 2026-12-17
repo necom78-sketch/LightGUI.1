@@ -15,7 +15,7 @@ assert.ok(a >= 0 && b > a, 'engine markers must exist');
 const engineCode = src.slice(a + 20, b);
 const api = new Function(
   engineCode +
-    '\n;return {initialState,cloneState,legalMoves,doMove,undoMove,inCheck,kingSq,toFen,stateFromFen,sanFor,positionKey,insufficient,thinkMoveSync,WORKER_DRIVER};'
+    '\n;return {initialState,cloneState,legalMoves,doMove,undoMove,inCheck,kingSq,toFen,stateFromFen,sanFor,positionKey,insufficient,thinkMoveSync,premoveTargets,classifyCpLoss,WORKER_DRIVER};'
 )();
 
 test('DOM attribute and CSS selector consistency', () => {
@@ -41,7 +41,6 @@ test('FEN round-trip and legal moves for castling, promotion, and en passant', (
     assert.equal(api.toFen(st), fen);
   }
 
-  // En passant + hash reversibility
   const epSt = api.stateFromFen('rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2');
   const epMoves = api.legalMoves(epSt);
   const epCapture = epMoves.find((m) => m.ep);
@@ -55,7 +54,6 @@ test('FEN round-trip and legal moves for castling, promotion, and en passant', (
 });
 
 test('AI finds mate-in-1 cleanly', async () => {
-  // Scholar-style mate in 1: White Queen on f3, Bishop on c4 vs Black King on e8
   const st = api.stateFromFen('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3');
   const chosen = await new Promise((res) => api.thinkMoveSync(st, 3, res));
   assert.ok(chosen, 'engine must return a move');
@@ -91,4 +89,37 @@ test('Round 2 fixes: editable PGN/FEN import, Eval book keys, lastEngineInfo, an
   assert.ok(html.includes("makeHlTex('dot')") && html.includes("makeHlTex('cap')"), '3D dot and capture ring textures must exist');
   assert.ok(html.includes('#dlg{position:fixed;inset:0;z-index:95;') && html.includes('z-index:100;pointer-events:none'), 'confirm dialog and toast must stack above PGN/Settings modals');
 });
+
+test('Premove target generation and centipawn loss classification', () => {
+  const st = api.initialState();
+  // Pawn on e2 (sq 52): can premove e3 (44), e4 (36), d3 (43), f3 (45)
+  const pawnTgts = api.premoveTargets(st.board, 52);
+  assert.deepEqual(pawnTgts.sort((a, b) => a - b), [36, 43, 44, 45]);
+  // Knight on g1 (sq 62): e2 (52), f3 (45), h3 (47)
+  const knTgts = api.premoveTargets(st.board, 62);
+  assert.deepEqual(knTgts.sort((a, b) => a - b), [45, 47, 52]);
+  // King on e1 (sq 60): adjacent squares + castling g1 (62) and c1 (58)
+  const kgTgts = api.premoveTargets(st.board, 60);
+  assert.ok(kgTgts.includes(62) && kgTgts.includes(58), 'king premove must include castling squares');
+
+  assert.equal(api.classifyCpLoss(0), 'best');
+  assert.equal(api.classifyCpLoss(15), 'best');
+  assert.equal(api.classifyCpLoss(40), 'good');
+  assert.equal(api.classifyCpLoss(90), 'inacc');
+  assert.equal(api.classifyCpLoss(200), 'mistake');
+  assert.equal(api.classifyCpLoss(450), 'blunder');
+});
+
+test('Round 3 improvements: wood sound, premoves, analysis sheet, confirmDlg cleanup, and 3D optimizations', () => {
+  assert.ok(html.includes('function playWood('), 'tactile wood sound synthesizer must exist');
+  assert.ok(html.includes('function closeConfirmDlg('), 'closeConfirmDlg cleanup helper must exist');
+  assert.ok(html.includes('id="analysisSheet"') && html.includes('id="btnAnalyze"'), 'post-game analysis UI must exist');
+  assert.ok(html.includes('function mergeBufferGeos('), '3D geometry merger must exist');
+  assert.ok(html.includes('const THEME_3D={') && html.includes('T.applyTheme='), 'unified 3D themes must exist');
+  assert.ok(html.includes('pmrem.fromScene(es,0.02)'), 'PMREM sigma must stay within safe r158 limit');
+  assert.ok(!html.includes('MeshPhysicalMaterial'), 'expensive clearcoat physical materials should be replaced by MeshStandardMaterial');
+  assert.ok(html.includes('shadowMap.autoUpdate=false'), 'shadows must update on-demand only');
+  assert.ok(html.includes('M34.5 74.5'), 'crisp Modern 2D Staunton knight SVG path must be active');
+});
+
 

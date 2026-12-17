@@ -40,12 +40,13 @@ mkdir -p $R/drawable $R/values $R/mipmap-anydpi-v26
 printf '%s' '<resources><color name="chess_bg">#16281C</color></resources>' > $R/values/chess_icon.xml
 cat > $R/drawable/chess_fg.xml <<'X'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<group android:scaleX="0.85" android:scaleY="0.85" android:translateX="9.8" android:translateY="10.1">
-<path android:pathData="M29 88 C29 80 37.5 74.5 50 74.5 C62.5 74.5 71 80 71 88 Z" android:fillColor="#FFD9A82B"/>
-<path android:pathData="M36 74 C36 58 40 49 47.5 44 C42 46 34.5 45 31 40.5 C29.2 37.6 30.8 34 35 33 L33 25.5 L41 28.5 L44 20.5 L50.5 26.5 C59.5 20.5 69.5 25.5 71.5 35 C74 46.5 71 59 68 74 Z" android:fillColor="#FFF2C14E"/>
-<path android:pathData="M57.5 30 C61.5 32.5 64 37 64.5 42" android:strokeColor="#FF8A6411" android:strokeWidth="2.4" android:strokeLineCap="round"/>
-<path android:pathData="M35 33 L41.5 34.8" android:strokeColor="#FF8A6411" android:strokeWidth="2.2" android:strokeLineCap="round"/>
-<path android:pathData="M38.9 34.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 Z" android:fillColor="#FF16281C"/>
+<group android:scaleX="1.45" android:scaleY="1.45" android:translateX="20.6" android:translateY="17.3">
+<path android:pathData="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" android:fillColor="#FFF2C14E" android:strokeColor="#FF6C4908" android:strokeWidth="1.05" android:strokeLineJoin="round"/>
+<path android:pathData="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3" android:fillColor="#FFF2C14E" android:strokeColor="#FF6C4908" android:strokeWidth="1.05" android:strokeLineJoin="round"/>
+<path android:pathData="M24.6 10.6c3.2 1.2 5.6 3 7.8 6.8c2.2 4.1 3.3 10.4 3 19.6" android:strokeColor="#FF855B0B" android:strokeWidth="1.25" android:strokeLineCap="round"/>
+<path android:pathData="M13 38.2h26.5v2.4h-26.5z" android:fillColor="#FFD9A82B" android:strokeColor="#FF6C4908" android:strokeWidth="0.95"/>
+<path android:pathData="M9.6 25.4m-0.7 0a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0" android:fillColor="#FF16281C"/>
+<path android:pathData="M15.1 15m-1.0 0a1.0 1.5 30 1 0 2.0 0a1.0 1.5 30 1 0 -2.0 0" android:fillColor="#FF16281C"/>
 </group>
 </vector>
 X
