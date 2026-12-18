@@ -133,3 +133,17 @@ test('Round 4 improvements: 3D study room, instanced meshes, sculpted knight, un
   assert.ok(!html.includes('x.scale(1.45,1)'), 'stretched coordinate text scaling must be removed');
   assert.ok(html.includes('Math.round(dg.slot.x+3.5)'), '3D drag-drop must use lifted piece board coordinates');
 });
+
+test('Round 5 improvements: worker loop, analysis repMap reset, 3D room/camera/drag/pacing fixes', () => {
+  assert.ok(!api.WORKER_DRIVER.includes('setTimeout(step,0)'), 'worker must run synchronous iterative deepening instead of clamped setTimeout steps');
+  assert.ok(html.includes('tdGen++') && html.includes('gen!==tdGen'), 'async enable3D must be guarded against stale race conditions');
+  assert.ok(html.includes('T.cancelDrag=function()'), '3D mode must provide drag cancellation on blur/visibility/endGame');
+  assert.ok(html.includes('T.dropTween='), '3D legal drag-drop must settle smoothly without teleporting back to origin');
+  assert.ok(html.includes('BoxGeometry(40,22,40)'), '3D study room must be large enough to prevent camera wall/bookcase clipping');
+  assert.ok(html.includes('0.0295,4.035'), 'brass inlay must sit flush above frame top surface');
+  assert.ok(html.includes('clientWaitSync'), 'software WebGL mode must pace frames via WebGL2 fenceSync');
+  assert.ok(/T\.dirty=false[\s\S]*?renderer\.render\(scene,camera\);\s*\n\s*if\(active\|\|T\.dirty\)T\.scheduleFrame\(\)/.test(html), 'T.dirty must clear before render to avoid double renders');
+  assert.ok(html.includes('sc.left=-5.6;sc.right=5.6;sc.top=5.6;sc.bottom=-5.6'), 'shadow camera frustum must cover full board and tall pieces');
+  assert.ok(/\.anCard \.ah,\.anCard>b/.test(html), 'analysis cards must style .ah/.av/.ac elements');
+});
+
