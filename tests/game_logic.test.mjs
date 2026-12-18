@@ -174,4 +174,16 @@ test('Round 6 improvements: FEN castling validation, PGN strip, atomic online fi
   assert.ok(html.includes('if(TD.pool[k0]===dSlot){') && html.includes('!dg.pre&&pSq2>=0&&pSq2!==dg.sq'), '3D sync3D must preserve dSlot across drags and allow click-through past selected overhang');
 });
 
+test('Round 7 improvements: floor Z-fighting elimination, 60-FPS drag shadows, instanced highlights, and 3D optimizations', () => {
+  assert.ok(html.includes('nrm.getY(a)>-0.9') && html.includes('wallGeo.clearGroups()'), 'roomShell bottom face must be stripped so it never Z-fights with floor plane');
+  assert.ok(html.includes('PerspectiveCamera(45,1,0.65,65)'), '3D camera must use tight near/far frustum for optimal depth precision');
+  assert.ok(html.includes('BoxGeometry(17.4,0.036,14.2)'), 'study rug must use solid geometry proud of floor instead of thin plane');
+  assert.ok(html.includes('PCFSoftShadowMap') && !html.includes('lastShadowAt>=160'), '3D shadows must use PCFSoftShadowMap and update without 160ms drag throttling');
+  assert.ok(html.includes('if(T.dragDirty){T.dragDirty=false;instDirty=true;}') && html.includes('if(hiDetail&&T.shadowDirty){renderer.shadowMap.needsUpdate=true;T.shadowDirty=false;}'), 'T.loop must coalesce drag instances and lock shadow updates per frame');
+  assert.ok(html.includes('var hlInst={sq:makeHlInst(') && html.includes('T.syncHighlights=function('), '3D highlights must use pooled InstancedMesh with lightweight T.syncHighlights');
+  assert.ok(html.includes('var liftFade=Math.max(0,1-lift*2.8)'), 'lifted pieces must fade ground contact-AO blob to avoid double shadows');
+  assert.ok(html.includes('bumpMap:pieceBump') && html.includes('function makeAtlas('), 'pieces must bind wood bumpMap in hiDetail and coord rails must share merged atlas textures');
+});
+
+
 
