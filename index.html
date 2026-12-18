@@ -2260,12 +2260,12 @@ function addParlorChair(woodParts,cushParts,brassParts,zPos,faceSign,yaw){
   brassParts.push(place(new THREE.SphereGeometry(0.045,8,6),rx,0.04,-0.75*faceSign));
  });
 }
-function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat){
+function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex){
  // Real individual oak parquet planks with paired tangent-space normal & per-plank roughness maps!
  var pq=makeParquetMaps(maxAniso);
  var floor=new THREE.Mesh(
   new THREE.PlaneGeometry(40,40),
-  new THREE.MeshStandardMaterial({map:pq.map,normalMap:pq.normalMap,normalScale:new THREE.Vector2(0.46,0.46),roughnessMap:pq.roughnessMap,roughness:1.0,metalness:0.04,envMapIntensity:0.85})
+  new THREE.MeshStandardMaterial({map:pq.map,normalMap:pq.normalMap,normalScale:new THREE.Vector2(0.50,0.50),roughnessMap:pq.roughnessMap,roughness:1.0,metalness:0.04,envMap:envTex,envMapIntensity:0.95})
  );
  floor.rotation.x=-Math.PI/2;floor.position.y=-3.60;floor.matrixAutoUpdate=false;floor.updateMatrix();scene.add(floor);
 
@@ -2288,7 +2288,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat){
  rx.fillStyle='#d8ae5d';rx.beginPath();rx.arc(0,0,18,0,Math.PI*2);rx.fill();
  rx.restore();
  var rugTex=new THREE.CanvasTexture(rc);rugTex.colorSpace=THREE.SRGBColorSpace;rugTex.anisotropy=maxAniso;
- var rug=new THREE.Mesh(new THREE.BoxGeometry(17.4,0.036,14.2),new THREE.MeshLambertMaterial({map:rugTex}));
+ var rug=new THREE.Mesh(new THREE.BoxGeometry(17.4,0.036,14.2),new THREE.MeshStandardMaterial({map:rugTex,roughness:0.92,metalness:0}));
  rug.position.y=-3.581;rug.matrixAutoUpdate=false;rug.updateMatrix();scene.add(rug);
 
  // Walnut wainscot lower paneling + warm slate-blue parlor plaster upper walls (with REAL cutouts for North & South windows!)
@@ -2323,11 +2323,11 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat){
    wallGeo.setIndex(keep);wallGeo.clearGroups();
   }
  })();
- var wallMat=new THREE.MeshLambertMaterial({map:wallTex,side:THREE.BackSide});
+ var wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.86,metalness:0.02,side:THREE.BackSide});
  var roomShell=new THREE.Mesh(wallGeo,wallMat);
  roomShell.position.y=7.4;roomShell.matrixAutoUpdate=false;roomShell.updateMatrix();scene.add(roomShell);
- // Build pierced North (z=-20) and South (z=+20) walls around REAL window openings (1 single merged mesh!)
- var piercedMat=new THREE.MeshLambertMaterial({map:wallTex,side:THREE.DoubleSide});
+ // Build pierced North (z=-20) and South (z=+20) walls strictly FrontSide inward (0 wasted backface overdraw!)
+ var piercedMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.86,metalness:0.02,side:THREE.FrontSide});
  var wallSegs=[];
  function addWallStrip(x0,x1,y0,y1,zPos){
   var gw=x1-x0,gh=y1-y0,g=new THREE.PlaneGeometry(gw,gh);
@@ -2338,6 +2338,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat){
    uv.setXY(i,(wxp+20)/40,(wyp+3.6)/22);
   }
   uv.needsUpdate=true;
+  if(zPos>0)g.rotateY(Math.PI);
   g.translate((x0+x1)*0.5,(y0+y1)*0.5,zPos);
   wallSegs.push(g);
  }
@@ -2636,31 +2637,36 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat){
   dlx.lineWidth=2.0;dlx.beginPath();dlx.moveTo(cx,cy);dlx.lineTo(cx+Math.sin(secA)*40,cy-Math.cos(secA)*40);dlx.stroke();
   dlx.fillStyle='#caa052';dlx.beginPath();dlx.arc(cx,cy,4.5,0,Math.PI*2);dlx.fill();
  }
- function updateClockVisuals(sec,dt){
-  var clkOn=!!G.clockOn;
-  var turnW=(G.st.turn==='w');
-  var wMs=clkOn?(G.clocks?G.clocks.w:0):0;
-  var bMs=clkOn?(G.clocks?G.clocks.b:0):0;
-  var key=clkOn?('G|'+turnW+'|'+Math.floor(wMs/1000)+'|'+Math.floor(bMs/1000)):('W|'+Math.floor(Date.now()/1000));
-  if(key!==lastClkKey){
-   lastClkKey=key;
-   drawOneDial(0,bMs,!turnW&&G.screen==='game',!clkOn,'B');
-   drawOneDial(128,wMs,turnW&&G.screen==='game',!clkOn,'W');
-   clockTex.needsUpdate=true;
+ var lastClkPoll=-1;
+ function updateClockVisuals(sec,dt,force){
+  if(force||sec-lastClkPoll>=0.25||lastClkPoll<0){
+   lastClkPoll=sec;
+   var clkOn=!!G.clockOn;
+   var turnW=(G.st.turn==='w');
+   var wMs=clkOn?(G.clocks?G.clocks.w:0):0;
+   var bMs=clkOn?(G.clocks?G.clocks.b:0):0;
+   var key=clkOn?('G|'+turnW+'|'+Math.floor(wMs/1000)+'|'+Math.floor(bMs/1000)):('W|'+Math.floor(Date.now()/1000));
+   if(key!==lastClkKey){
+    lastClkKey=key;
+    drawOneDial(0,bMs,!turnW&&G.screen==='game',!clkOn,'B');
+    drawOneDial(128,wMs,turnW&&G.screen==='game',!clkOn,'W');
+    clockTex.needsUpdate=true;
+   }
   }
   // Smooth damped mechanical plunger movement (active side UP, waiting side DOWN!)
-  var tW=turnW?0.634:0.598,tB=turnW?0.598:0.634;
+  var tW2=(G.st.turn==='w')?0.634:0.598,tB2=(G.st.turn==='w')?0.598:0.634;
   var dp=dt?Math.min(1,dt*18):1;
-  plungerW.position.y+=(tW-plungerW.position.y)*dp;
-  plungerB.position.y+=(tB-plungerB.position.y)*dp;
+  if(Math.abs(tW2-plungerW.position.y)>0.0005)plungerW.position.y+=(tW2-plungerW.position.y)*dp;
+  if(Math.abs(tB2-plungerB.position.y)>0.0005)plungerB.position.y+=(tB2-plungerB.position.y)*dp;
  }
- updateClockVisuals(0,1);
+ updateClockVisuals(0,1,true);
 
- var decorWoodMat=new THREE.MeshStandardMaterial({color:0x4a2c1a,roughness:0.46,metalness:0.05,envMapIntensity:0.55});
- var bookMat=new THREE.MeshLambertMaterial({vertexColors:true});
- var ceramicMat=new THREE.MeshStandardMaterial({color:0xebe3d3,roughness:0.20,metalness:0.04,envMapIntensity:1.25});
+ // Full per-pixel PBR everywhere; selective envMap ONLY on glossy/reflective wood, ceramic & brass!
+ var decorWoodMat=new THREE.MeshStandardMaterial({color:0x4a2c1a,roughness:0.44,metalness:0.05,envMap:envTex,envMapIntensity:0.65});
+ var bookMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.72,metalness:0.04});
+ var ceramicMat=new THREE.MeshStandardMaterial({color:0xebe3d3,roughness:0.18,metalness:0.04,envMap:envTex,envMapIntensity:1.35});
  var dialMat=new THREE.MeshBasicMaterial({map:clockTex});
- var drapeMat=new THREE.MeshLambertMaterial({color:0x5a1c20});
+ var drapeMat=new THREE.MeshStandardMaterial({color:0x5f1c21,roughness:0.88,metalness:0.02});
  var shadeMat=new THREE.MeshBasicMaterial({color:0xffdf9e,side:THREE.DoubleSide});
  function addStatic(geos,mat){var m=new THREE.Mesh(mergeBufferGeos(geos),mat);m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);geos.forEach(function(g){g.dispose()});return m;}
  addStatic(woodDecorParts,decorWoodMat);
@@ -2685,9 +2691,9 @@ function build3D(){
  var cv=document.createElement('canvas');
  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none';
  wrap.appendChild(cv);
- var baseMaxDpr=swGl?1:Math.min(LOWFX?1.0:1.5,window.devicePixelRatio||1);
+ var baseMaxDpr=swGl?1:Math.min(LOWFX?1.25:1.75,window.devicePixelRatio||1);
  var dpr=baseMaxDpr;
- var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!swGl,powerPreference:'high-performance'});
+ var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!swGl,stencil:false,powerPreference:'high-performance'});
  renderer.setPixelRatio(dpr);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -2701,7 +2707,8 @@ function build3D(){
  var th0=THEME_3D[S.theme]||THEME_3D.green;
  scene.fog=new THREE.FogExp2(th0.fog,0.0085);
  var envRT=createStudioEnv(renderer);
- scene.environment=envRT.texture;
+ // Selective envMap: keep scene.environment null so matte walls/rug/drapes/books skip costly PMREM cubemap fetches!
+ var envTex=envRT.texture;
  var camera=new THREE.PerspectiveCamera(45,1,0.65,65);
  var DEF_POL=0.77,DEF_DIST=13.6;
  var orbit={az:G.flipped?Math.PI:0,pol:DEF_POL,dist:DEF_DIST};
@@ -2718,7 +2725,7 @@ function build3D(){
  scene.add(sun);
  // Cool moonlight rim aligned with north moonlit window + subtle warm table-side sconce fill (unshadowed)
  var rim=new THREE.DirectionalLight(0x9bc0f5,0.95);rim.position.set(-4.5,5.5,-10);scene.add(rim);
- var warmFill=new THREE.PointLight(0xffbe74,hiDetail?0.85:0.65,18,1.6);warmFill.position.set(0.8,3.2,3.4);scene.add(warmFill);
+ var warmFill=new THREE.PointLight(0xffbe74,hiDetail?0.98:0.75,20,1.6);warmFill.position.set(0.8,3.2,3.4);scene.add(warmFill);
  var texSz=hiDetail?512:256;
  var themeCache={};
  function getThemeTex(name){
@@ -2732,29 +2739,46 @@ function build3D(){
   return(themeCache[key]={wl:wl,wd:wd,wf:wf,wt:wt,spec:p});
  }
  var tt0=getThemeTex(S.theme);
- var ml=new THREE.MeshStandardMaterial({map:tt0.wl,roughness:0.38,metalness:0.04});
- var md=new THREE.MeshStandardMaterial({map:tt0.wd,roughness:0.42,metalness:0.04});
- var mFrame=new THREE.MeshStandardMaterial({map:tt0.wf,roughness:0.34,metalness:0.05});
- var tableMat=new THREE.MeshStandardMaterial({map:tt0.wt,roughness:0.58,metalness:0.02});
+ var ml=new THREE.MeshStandardMaterial({map:tt0.wl,roughness:0.36,metalness:0.04,envMap:envTex,envMapIntensity:0.9});
+ var md=new THREE.MeshStandardMaterial({map:tt0.wd,roughness:0.40,metalness:0.04,envMap:envTex,envMapIntensity:0.9});
+ var mFrame=new THREE.MeshStandardMaterial({map:tt0.wf,roughness:0.32,metalness:0.05,envMap:envTex,envMapIntensity:1.05});
+ var tableMat=new THREE.MeshStandardMaterial({map:tt0.wt,roughness:0.48,metalness:0.03,envMap:envTex,envMapIntensity:0.85});
  var subMat=new THREE.MeshStandardMaterial({color:tt0.spec.sub,roughness:0.75});
- var brassMat=new THREE.MeshStandardMaterial({color:tt0.spec.trim,metalness:0.86,roughness:0.24});
- var roomRes=buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat);
- // Subtle warm floating dust motes in the pool of light above the board (1 tiny Points draw call)
- var dustN=28,dustPos=new Float32Array(dustN*3),dustBase=new Float32Array(dustN*3),dustPh=new Float32Array(dustN);
+ var brassMat=new THREE.MeshStandardMaterial({color:tt0.spec.trim,metalness:0.86,roughness:0.24,envMap:envTex,envMapIntensity:1.3});
+ var roomRes=buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex);
+ // GPU-animated soft circular bokeh golden dust motes (0 CPU loops, 0 per-frame buffer uploads!)
+ var dustN=28,dustBase=new Float32Array(dustN*3),dustPh=new Float32Array(dustN);
  for(var di=0;di<dustN;di++){
   var dx0=(Math.sin(di*12.9898)*43758.5453)%1;dx0=(dx0<0?dx0+1:dx0)*10-5;
   var dy0=(Math.sin(di*78.233)*43758.5453)%1;dy0=(dy0<0?dy0+1:dy0)*3.2+0.55;
   var dz0=(Math.sin(di*39.425)*43758.5453)%1;dz0=(dz0<0?dz0+1:dz0)*8.4-4.2;
-  dustBase[di*3]=dustPos[di*3]=dx0;
-  dustBase[di*3+1]=dustPos[di*3+1]=dy0;
-  dustBase[di*3+2]=dustPos[di*3+2]=dz0;
-  dustPh[di]=di*0.73;
+  dustBase[di*3]=dx0;dustBase[di*3+1]=dy0;dustBase[di*3+2]=dz0;dustPh[di]=di*0.73;
  }
  var dustGeo=new THREE.BufferGeometry();
- var dustAttr=new THREE.BufferAttribute(dustPos,3);
- if(dustAttr.setUsage)dustAttr.setUsage(THREE.DynamicDrawUsage);
- dustGeo.setAttribute('position',dustAttr);
- var dustMat=new THREE.PointsMaterial({color:0xffe4b5,size:hiDetail?0.055:0.065,transparent:true,opacity:0.34,depthWrite:false,sizeAttenuation:true});
+ dustGeo.setAttribute('position',new THREE.BufferAttribute(dustBase,3));
+ dustGeo.setAttribute('aPhase',new THREE.BufferAttribute(dustPh,1));
+ var dustMat=new THREE.ShaderMaterial({
+  uniforms:{uTime:{value:1.2},uScale:{value:(hiDetail?11.0:13.0)*dpr}},
+  vertexShader:[
+   'attribute float aPhase;uniform float uTime;uniform float uScale;',
+   'void main(){',
+   'vec3 p=position;',
+   'p.x+=sin(uTime*0.32+aPhase)*0.22;',
+   'p.y+=sin(uTime*0.24+aPhase*1.3)*0.16;',
+   'p.z+=cos(uTime*0.28+aPhase*0.8)*0.18;',
+   'vec4 mv=modelViewMatrix*vec4(p,1.0);',
+   'gl_Position=projectionMatrix*mv;',
+   'gl_PointSize=clamp(uScale/max(1.0,-mv.z),2.0,9.0);}'
+  ].join('\n'),
+  fragmentShader:[
+   'void main(){',
+   'float d=length(gl_PointCoord-vec2(0.5))*2.0;',
+   'float a=smoothstep(1.0,0.1,d)*0.42;',
+   'if(a<0.01)discard;',
+   'gl_FragColor=vec4(1.0,0.90,0.72,a);}'
+  ].join('\n'),
+  transparent:true,depthWrite:false
+ });
  var dustPts=new THREE.Points(dustGeo,dustMat);
  scene.add(dustPts);
  var steamWisps=roomRes.steamWisps||[];
@@ -2766,21 +2790,14 @@ function build3D(){
    sw.mesh.scale.set(scS,0.85+t*0.6,1);
    sw.mat.opacity=Math.sin(t*Math.PI)*0.30;
   }
+  dustMat.uniforms.uTime.value=sec;
   if(roomRes.coffeeMat)roomRes.coffeeMat.uniforms.uTime.value=sec;
   if(roomRes.cloudTexN){roomRes.cloudTexN.offset.x=(sec*0.008)%1;}
   if(roomRes.cloudTexS){roomRes.cloudTexS.offset.x=(sec*0.006)%1;}
-  if(roomRes.updateClockVisuals)roomRes.updateClockVisuals(sec,dt);
-  var pa=dustAttr.array;
-  for(var j=0;j<dustN;j++){
-   var ph=dustPh[j];
-   pa[j*3]=dustBase[j*3]+Math.sin(sec*0.32+ph)*0.22;
-   pa[j*3+1]=dustBase[j*3+1]+Math.sin(sec*0.24+ph*1.3)*0.16;
-   pa[j*3+2]=dustBase[j*3+2]+Math.cos(sec*0.28+ph*0.8)*0.18;
-  }
-  dustAttr.needsUpdate=true;
+  if(roomRes.updateClockVisuals)roomRes.updateClockVisuals(sec,dt,false);
   if(roomRes.shadeMat){
    var flick=0.96+Math.sin(sec*2.4)*0.025+Math.sin(sec*5.7)*0.015;
-   warmFill.intensity=(hiDetail?0.85:0.65)*flick;
+   warmFill.intensity=(hiDetail?0.98:0.75)*flick;
   }
  }
  updateAmbient(1.2,1);
@@ -2811,8 +2828,8 @@ function build3D(){
  var texPb=makeWoodTex('#583422','#2b170d','#7a4b32',hiDetail?256:128);texPb.anisotropy=maxAniso;
  var pieceBump=hiDetail?makeWoodBump(128):null;
  if(pieceBump){pieceBump.repeat.set(2,2);pieceBump.anisotropy=maxAniso;}
- var mw=new THREE.MeshStandardMaterial({map:texPw,bumpMap:pieceBump,bumpScale:0.008,roughness:0.22,metalness:0.03,envMapIntensity:1.25});
- var mb=new THREE.MeshStandardMaterial({map:texPb,bumpMap:pieceBump,bumpScale:0.008,roughness:0.20,metalness:0.05,envMapIntensity:1.68});
+ var mw=new THREE.MeshStandardMaterial({map:texPw,bumpMap:pieceBump,bumpScale:0.008,roughness:0.22,metalness:0.03,envMap:envTex,envMapIntensity:1.25});
+ var mb=new THREE.MeshStandardMaterial({map:texPb,bumpMap:pieceBump,bumpScale:0.008,roughness:0.20,metalness:0.05,envMap:envTex,envMapIntensity:1.68});
  var feltMat=new THREE.MeshStandardMaterial({color:0x1b4d2e,roughness:0.95,metalness:0});
  var protoRes=buildPieceProtos(mw,mb,feltMat,hiDetail);
  var types=['P','R','N','B','Q','K'];
@@ -3010,10 +3027,10 @@ function build3D(){
   if(swGl){orbit.az=targetOrbit.az;orbit.pol=targetOrbit.pol;orbit.dist=targetOrbit.dist;T.applyCam();}
   T.requestRender();
  };
- var emaMs=16.6,govFrames=0;
  T.resize=function(){
   var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;
-  if(!swGl)renderer.setPixelRatio(dpr);
+  if(!swGl)renderer.setPixelRatio(baseMaxDpr);
+  if(dustMat&&dustMat.uniforms)dustMat.uniforms.uScale.value=(hiDetail?11.0:13.0)*baseMaxDpr;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();T.requestRender();
  };
  function afterDraw(cb){
@@ -3047,19 +3064,8 @@ function build3D(){
   if(!T.on)return;
   T.dirty=false;
   var now=performance.now();
-  var rawMs=now-lastLoopT;
-  var dt=Math.min(0.05,Math.max(0.001,rawMs*0.001));
+  var dt=Math.min(0.05,Math.max(0.001,(now-lastLoopT)*0.001));
   lastLoopT=now;
-  // Adaptive dynamic DPR governor: keeps FPS locked near 60 without visible pops or drops
-  if(!swGl&&!LOWFX&&rawMs>4&&rawMs<120){
-   emaMs=emaMs*0.92+rawMs*0.08;
-   if(++govFrames>=45){
-    govFrames=0;
-    var w0=wrap.clientWidth,h0=wrap.clientHeight;
-    if(emaMs>20.5&&dpr>1.0){dpr=Math.max(1.0,+(dpr-0.15).toFixed(2));if(w0&&h0){renderer.setPixelRatio(dpr);renderer.setSize(w0,h0,false);}}
-    else if(emaMs<14.2&&dpr<baseMaxDpr){dpr=Math.min(baseMaxDpr,+(dpr+0.10).toFixed(2));if(w0&&h0){renderer.setPixelRatio(dpr);renderer.setSize(w0,h0,false);}}
-   }
-  }
   var active=false,instDirty=false;
   for(var i=T.tweens.length-1;i>=0;i--){
    var tw=T.tweens[i];
@@ -3084,12 +3090,12 @@ function build3D(){
    updateAmbient(now*0.001,dt);
    active=true;
   }else if(roomRes.updateClockVisuals){
-   roomRes.updateClockVisuals(now*0.001,1);
+   roomRes.updateClockVisuals(now*0.001,1,false);
   }
   renderer.render(scene,camera);
   if(active||T.dirty)T.scheduleFrame();
  };
- T.syncClock=function(){if(roomRes.updateClockVisuals){roomRes.updateClockVisuals(performance.now()*0.001,0.08);T.requestRender();}};
+ T.syncClock=function(){if(roomRes.updateClockVisuals){roomRes.updateClockVisuals(performance.now()*0.001,0.08,true);T.requestRender();}};
  T.dispose=function(){
   var seenG=new Set(),seenM=new Set(),seenT=new Set();
   scene.traverse(function(o){
