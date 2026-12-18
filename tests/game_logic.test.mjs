@@ -186,7 +186,7 @@ test('Round 7 improvements: floor Z-fighting elimination, 60-FPS drag shadows, i
 });
 
 test('Round 8 improvements: centered clock, sculpted Staunton knight & pieces, hollow mug with crema & steam, single moon window, and ambient life', () => {
-  assert.ok(html.includes('g.translate(-4.98,0.11,0)'), 'chess clock must be centered at z=0 along the left side of the table');
+  assert.ok(html.includes('g.translate(-4.98,0.22,0)'), 'chess clock must be centered at z=0 along the left side of the table');
   assert.ok(!html.includes('g.translate(-5.05,0.07,-1.65)'), 'old off-center clock coordinate must be removed');
   assert.ok(html.includes('new THREE.ExtrudeGeometry(s,{') && html.includes('smoothNormals(bodyG,0.28)') && html.includes('bevelThickness:0.068'), 'Staunton knight must use sculpted beveled ExtrudeGeometry with welded smooth normals');
   assert.ok(html.includes('function makeNightWinTex(withMoon)') && html.includes('makeNightWinTex(true)') && html.includes('makeNightWinTex(false)'), 'north and south windows must use distinct textures so only one moon is visible');
@@ -195,6 +195,17 @@ test('Round 8 improvements: centered clock, sculpted Staunton knight & pieces, h
   assert.ok(html.includes('0.972,-0.015'), 'king must use sculpted beveled Cross Pattee finial');
   assert.ok(html.includes('var warmFill=new THREE.PointLight('), 'balanced warm/cool lighting must include unshadowed warm side fill');
 });
+
+test('Round 9 improvements: individual parquet plank maps, live coffee shader, parallax windows, 3D books, chairs, live clock, and adaptive DPR', () => {
+  assert.ok(html.includes('function makeParquetMaps(') && html.includes('normalMap:pq.normalMap') && html.includes('roughnessMap:pq.roughnessMap'), 'floor must use paired normalMap and per-plank roughnessMap so every board reflects independently');
+  assert.ok(html.includes('new THREE.ShaderMaterial({') && html.includes('roomRes.coffeeMat.uniforms.uTime.value=sec'), 'espresso surface must animate via lightweight swirling ShaderMaterial');
+  assert.ok(html.includes('function addParallaxWindow(') && html.includes('function makeCloudLayerTex(') && html.includes('function makeHorizonLayerTex('), 'windows must open onto multi-layer 3D parallax night vistas');
+  assert.ok(html.includes('function pushColoredBox(') && html.includes('if(col)out.setAttribute(\'color\'') && html.includes('vertexColors:true'), 'bookshelves must merge individual vertex-colored 3D books in 1 draw call');
+  assert.ok(html.includes('function addParlorChair('), 'two parlor chairs must sit opposite each other at the chess table');
+  assert.ok(html.includes('function updateClockVisuals(') && html.includes('plungerW.position.y+=') && html.includes('clockTex.needsUpdate=true'), '3D chess clock must display real time and animate brass plungers on turn changes');
+  assert.ok(html.includes('new THREE.MeshLambertMaterial(') && html.includes('emaMs>20.5&&dpr>1.0') && html.includes('matrixAutoUpdate=false'), 'matte background meshes must use Lambert, static meshes freeze matrices, and adaptive DPR stabilizes FPS');
+});
+
 
 
 
