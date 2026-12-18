@@ -147,3 +147,31 @@ test('Round 5 improvements: worker loop, analysis repMap reset, 3D room/camera/d
   assert.ok(/\.anCard \.ah,\.anCard>b/.test(html), 'analysis cards must style .ah/.av/.ac elements');
 });
 
+test('Round 6 improvements: FEN castling validation, PGN strip, atomic online finish, bulk replay, XSS & 3D fixes', () => {
+  // 1. stateFromFen strips impossible castling flags when kings/rooks are missing/displaced
+  const missingRooks = api.stateFromFen('4k3/8/8/8/8/8/8/4K3 w KQkq - 0 1');
+  assert.ok(missingRooks);
+  assert.deepEqual(missingRooks.castle, { K: false, Q: false, k: false, q: false });
+  const partialRook = api.stateFromFen('r3k3/8/8/8/8/8/8/4K2R w KQkq - 0 1');
+  assert.ok(partialRook);
+  assert.deepEqual(partialRook.castle, { K: true, Q: false, k: false, q: true });
+
+  // 2. Actual pgnStripComments handles {comments (parens)}, ; line comments, 1. ... e5, and ...
+  const stripMatch = src.match(/function pgnStripComments\(t\)\{[\s\S]*?\.trim\(\)\}/);
+  assert.ok(stripMatch, 'pgnStripComments must exist');
+  const pgnStripComments = new Function(stripMatch[0] + '\nreturn pgnStripComments;')();
+  const sample = '1. e4 {Best (by test) move!} (1. d4 d5) 1. ... e5 ; king pawn\n2. Nf3 ... Nc6 $1 1-0';
+  assert.equal(pgnStripComments(sample), 'e4 e5 Nf3 Nc6 1-0');
+
+  // 3. Round 6 UI/online/3D structural invariants
+  assert.ok(html.includes('sendMoveToRoom(m,over)'), 'online terminal moves must commit result atomically inside sendMoveToRoom');
+  assert.ok(html.includes('deferRender:true') && html.includes('bulk:true'), 'bulk replay paths must defer intermediate renders');
+  assert.ok(html.includes('esc(s.info.desc)'), 'renderSavesPanel must escape saved game descriptions');
+  assert.ok(html.includes("if(!$('settingsDlg').classList.contains('hidden'))"), 'global Escape handler must dismiss modals from any screen');
+  assert.ok(html.includes("var orph=$('boardWrap').querySelector('canvas')"), 'enable3D fallback must clean up orphaned canvas elements');
+  assert.ok(!html.includes('live&&G.hint'), 'Analysis historical G.hint highlights must render in both 2D and 3D');
+  assert.ok(html.includes("G.humanColor==='b'&&G.history.length<=1&&G.st.turn==='b'"), 'undo must avoid re-triggering AI move 1 when playing as Black with no human move yet');
+  assert.ok(html.includes('if(TD.pool[k0]===dSlot){') && html.includes('!dg.pre&&pSq2>=0&&pSq2!==dg.sq'), '3D sync3D must preserve dSlot across drags and allow click-through past selected overhang');
+});
+
+
