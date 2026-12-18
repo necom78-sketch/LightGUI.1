@@ -185,5 +185,17 @@ test('Round 7 improvements: floor Z-fighting elimination, 60-FPS drag shadows, i
   assert.ok(html.includes('bumpMap:pieceBump') && html.includes('function makeAtlas('), 'pieces must bind wood bumpMap in hiDetail and coord rails must share merged atlas textures');
 });
 
+test('Round 8 improvements: centered clock, sculpted Staunton knight & pieces, hollow mug with crema & steam, single moon window, and ambient life', () => {
+  assert.ok(html.includes('g.translate(-4.98,0.11,0)'), 'chess clock must be centered at z=0 along the left side of the table');
+  assert.ok(!html.includes('g.translate(-5.05,0.07,-1.65)'), 'old off-center clock coordinate must be removed');
+  assert.ok(html.includes('new THREE.ExtrudeGeometry(s,{') && html.includes('smoothNormals(bodyG,0.28)') && html.includes('bevelThickness:0.068'), 'Staunton knight must use sculpted beveled ExtrudeGeometry with welded smooth normals');
+  assert.ok(html.includes('function makeNightWinTex(withMoon)') && html.includes('makeNightWinTex(true)') && html.includes('makeNightWinTex(false)'), 'north and south windows must use distinct textures so only one moon is visible');
+  assert.ok(html.includes('function makeEspressoTex()') && html.includes('new THREE.LatheGeometry(mugProf,24)') && html.includes('new THREE.TubeGeometry(hCurve'), 'coffee mug must be hollow with curved handle and crema swirl texture');
+  assert.ok(html.includes('function makeSteamTex()') && html.includes('var dustPts=new THREE.Points('), 'ambient steam wisps and dust motes must be active for parlor atmosphere');
+  assert.ok(html.includes('0.972,-0.015'), 'king must use sculpted beveled Cross Pattee finial');
+  assert.ok(html.includes('var warmFill=new THREE.PointLight('), 'balanced warm/cool lighting must include unshadowed warm side fill');
+});
+
+
 
 
