@@ -75,8 +75,9 @@ test('Realistic 2D asset files are present and non-empty', () => {
     'wP.png', 'wR.png', 'wN.png', 'wB.png', 'wQ.png', 'wK.png',
     'bP.png', 'bR.png', 'bN.png', 'bB.png', 'bQ.png', 'bK.png',
   ];
+  const assetBase = existsSync(join(root, 'public', 'assets')) ? join(root, 'public', 'assets') : join(root, 'assets');
   for (const name of expected) {
-    const fp = join(root, 'assets', 'real', name);
+    const fp = join(assetBase, 'real', name);
     assert.ok(existsSync(fp), `missing realistic asset: ${name}`);
     assert.ok(statSync(fp).size > 2000, `asset unexpectedly tiny: ${name}`);
   }
@@ -123,7 +124,8 @@ test('Round 3 improvements: wood sound, premoves, analysis sheet, confirmDlg cle
 });
 
 test('Round 4 improvements: 3D study room, instanced meshes, sculpted knight, unstretched coord labels, and photo app icon', () => {
-  const iconWebp = join(root, 'assets', 'app_icon.webp');
+  const assetBase = existsSync(join(root, 'public', 'assets')) ? join(root, 'public', 'assets') : join(root, 'assets');
+  const iconWebp = join(assetBase, 'app_icon.webp');
   assert.ok(existsSync(iconWebp) && statSync(iconWebp).size > 2000, 'assets/app_icon.webp must exist');
   assert.ok(html.includes('href="assets/app_icon.webp"') && html.includes('src="assets/app_icon.webp"'), 'favicon and menu logo must use app_icon.webp');
   assert.ok(html.includes('function buildKnightHeadParts('), 'parametric 3D Staunton knight sculptor must exist');
@@ -185,34 +187,41 @@ test('Round 7 improvements: floor Z-fighting elimination, 60-FPS drag shadows, i
   assert.ok(html.includes('bumpMap:pieceBump') && html.includes('function makeAtlas('), 'pieces must bind wood bumpMap in hiDetail and coord rails must share merged atlas textures');
 });
 
-test('Round 8 improvements: centered clock, sculpted Staunton knight & pieces, hollow mug with crema & steam, single moon window, and ambient life', () => {
-  assert.ok(html.includes('g.translate(-4.98,0.22,0)'), 'chess clock must be centered at z=0 along the left side of the table');
+test('Round 8 improvements: centered dual-angled clock, sculpted Staunton knight & pieces, hollow mug with crema & steam, single moon window, and ambient life', () => {
+  assert.ok(html.includes('var clkX=-5.22,clkHalfZ=0.80'), 'chess clock must be centered at z=0 along the left side of the table');
   assert.ok(!html.includes('g.translate(-5.05,0.07,-1.65)'), 'old off-center clock coordinate must be removed');
-  assert.ok(html.includes('new THREE.ExtrudeGeometry(s,{') && html.includes('smoothNormals(bodyG,0.28)') && html.includes('bevelThickness:0.068'), 'Staunton knight must use sculpted beveled ExtrudeGeometry with welded smooth normals');
-  assert.ok(html.includes('function makeNightWinTex(withMoon)') && html.includes('makeNightWinTex(true)') && html.includes('makeNightWinTex(false)'), 'north and south windows must use distinct textures so only one moon is visible');
+  assert.ok(html.includes('new THREE.TorusGeometry(bezelR,0.022,10,28)'), 'clock bezels must use hollow TorusGeometry with no solid disk behind dials');
+  assert.ok(html.includes('clockTex.generateMipmaps=false') && html.includes('clockTex.minFilter=THREE.LinearFilter'), 'clockTex must disable mipmaps to eliminate flicker/upload stalls');
+  assert.ok(html.includes('new THREE.ExtrudeGeometry(s,{') && html.includes('smoothNormals(bodyG,0.04)') && html.includes('bevelThickness:0.068'), 'Staunton knight must use fuller sculpted beveled ExtrudeGeometry with welded smooth normals');
+  assert.ok(html.includes('function makeFantasySkyMat(withMoon)') && html.includes('makeFantasySkyMat(true)') && html.includes('makeFantasySkyMat(false)'), 'north and south windows must use distinct fantasy sky shaders so only one moon is visible');
   assert.ok(html.includes('function makeEspressoTex()') && html.includes('new THREE.LatheGeometry(mugProf,24)') && html.includes('new THREE.TubeGeometry(hCurve'), 'coffee mug must be hollow with curved handle and crema swirl texture');
   assert.ok(html.includes('function makeSteamTex()') && html.includes('var dustPts=new THREE.Points('), 'ambient steam wisps and dust motes must be active for parlor atmosphere');
   assert.ok(html.includes('0.972,-0.015'), 'king must use sculpted beveled Cross Pattee finial');
   assert.ok(html.includes('var warmFill=new THREE.PointLight('), 'balanced warm/cool lighting must include unshadowed warm side fill');
 });
 
-test('Round 9 improvements: individual parquet plank maps, live coffee shader, parallax windows, 3D books, chairs, live clock', () => {
+test('Round 9 improvements: individual parquet plank maps, live coffee shader, single-pass fantasy sky windows, uniform 3D books, textured chairs, live clock', () => {
   assert.ok(html.includes('function makeParquetMaps(') && html.includes('normalMap:pq.normalMap') && html.includes('roughnessMap:pq.roughnessMap'), 'floor must use paired normalMap and per-plank roughnessMap so every board reflects independently');
   assert.ok(html.includes('new THREE.ShaderMaterial({') && html.includes('roomRes.coffeeMat.uniforms.uTime.value=sec'), 'espresso surface must animate via lightweight swirling ShaderMaterial');
-  assert.ok(html.includes('function addParallaxWindow(') && html.includes('function makeCloudLayerTex(') && html.includes('function makeHorizonLayerTex('), 'windows must open onto multi-layer 3D parallax night vistas');
-  assert.ok(html.includes('function pushColoredBox(') && html.includes('if(col)out.setAttribute(\'color\'') && html.includes('vertexColors:true'), 'bookshelves must merge individual vertex-colored 3D books in 1 draw call');
+  assert.ok(html.includes('function addFantasyWindow(') && html.includes('roomRes.skyMatN.uniforms.uTime.value=sec') && html.includes('roomRes.skyMatS.uniforms.uTime.value=sec'), 'windows must animate via single-pass opaque GLSL fantasy sky shaders');
+  assert.ok(html.includes('function pushColoredBox(') && html.includes('if(col)out.setAttribute(\'color\'') && html.includes('vertexColors:true') && html.includes('var shelfHeights=[1.08,1.06,1.04,1.02]'), 'bookshelves must merge uniform matched-set 3D books in 1 draw call');
   assert.ok(html.includes('function addParlorChair('), 'two parlor chairs must sit opposite each other at the chess table');
-  assert.ok(html.includes('function updateClockVisuals(') && html.includes('plungerW.position.y+=') && html.includes('clockTex.needsUpdate=true'), '3D chess clock must display real time and animate brass plungers on turn changes');
+  assert.ok(html.includes('function updateClockVisuals(') && html.includes('plungerW.position.y+=') && html.includes('clockTex.needsUpdate=true') && html.includes('return changed;'), '3D chess clock must dirty-check redraws and animate brass plungers cleanly');
   assert.ok(html.includes('matrixAutoUpdate=false'), 'static room meshes must freeze matrices');
 });
 
-test('Round 10 zero-quality-loss optimizations: full PBR MeshStandardMaterial, selective envMap, FrontSide walls, stencil:false, crisp native DPR, and GPU dust shader', () => {
+test('Round 10 zero-quality-loss optimizations: full PBR textured materials, selective envMap, FrontSide walls, stencil:false, crisp native DPR, drag shadow skip, and GPU dust shader', () => {
   assert.ok(!html.includes('MeshLambertMaterial'), 'matte room meshes must use full per-pixel MeshStandardMaterial instead of flat Gouraud Lambert shading');
   assert.ok(!html.includes('scene.environment=envRT.texture') && html.includes('var envTex=envRT.texture') && html.includes('envMap:envTex'), 'PMREM envMap must bind selectively to hero reflective materials only');
   assert.ok(html.includes('stencil:false'), 'WebGLRenderer must disable unused stencil buffer for mobile TBDR speed');
   assert.ok(!html.includes('emaMs>20.5&&dpr>1.0') && html.includes('Math.min(LOWFX?1.25:1.75,window.devicePixelRatio||1)'), 'crisp native DPR must stay locked without dropping to blurry 1.0 or thrashing setSize');
   assert.ok(html.includes('attribute float aPhase') && html.includes('gl_PointCoord-vec2(0.5)'), 'dust motes must animate on GPU vertex shader with soft round bokeh');
   assert.ok(html.includes('if(zPos>0)g.rotateY(Math.PI)') && html.includes('side:THREE.FrontSide'), 'pierced walls must face inward strictly using FrontSide culling');
+  assert.ok(html.includes('function makeRugMaps(') && html.includes('function makeVelvetTex(') && html.includes('function makeFabricBump('), 'rug, cushions, and drapes must use procedural PBR fabric textures');
+  assert.ok(html.includes('if(!drag3d)T.shadowDirty=true'), 'per-frame shadow map rebake must pause while dragging a piece');
+  const skyStart = html.indexOf('function makeFantasySkyMat(');
+  const skyEnd = html.indexOf('function makeEspressoTex(');
+  assert.ok(!html.slice(skyStart, skyEnd).includes('pow('), 'fantasy sky shader must avoid undefined negative-base pow() calls');
 });
 
 
