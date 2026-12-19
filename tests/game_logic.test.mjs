@@ -196,23 +196,25 @@ test('Round 8 improvements: MIT 3D Staunton models, single-sided pure analog clo
   assert.ok(html.includes("loadScript('assets/staunton_pieces.js')") && html.includes('function decodeStauntonGeo('), '3D builder must load and decode packed MIT Staunton meshes');
   assert.ok(html.includes('var clkX=-5.22,clkHalfZ=0.82') && html.includes('clkBackX=-0.34,clkBotFrontX=0.38,clkTopFrontX=0.14'), 'single-sided chess clock wedge must sit centered on the left side');
   assert.ok(!html.includes('clkBotHalfX'), 'double-sided symmetric clock must be removed');
-  assert.ok(html.includes('makeClockFaceMesh(-0.40,0,0.5)') && html.includes('makeClockFaceMesh(0.40,0.5,1.0)'), 'chess clock must have front (+X) analog dials only');
+  assert.ok(html.includes('makeClockFaceMesh(-0.40,0.004,0.496)') && html.includes('makeClockFaceMesh(0.40,0.504,0.996)'), 'chess clock must have front (+X) analog dials with inset UV edges');
   assert.ok(!html.includes('fillText(txt') && html.includes("dlx.fillText('GARDE'"), 'chess clock must be pure mechanical analog with NO digital LCD text box');
   assert.ok(html.includes('new THREE.TorusGeometry(bezelR,0.022,10,32)'), 'clock bezels must use hollow TorusGeometry with no solid disk behind dials');
-  assert.ok(html.includes('clockTex.generateMipmaps=false') && html.includes('clockTex.minFilter=THREE.LinearFilter'), 'clockTex must disable mipmaps to eliminate flicker/upload stalls');
+  assert.ok(html.includes('dlc.width=1024;dlc.height=512') && html.includes('clockTex.generateMipmaps=true') && html.includes('clockTex.minFilter=THREE.LinearMipmapLinearFilter'), 'clockTex must use supersampled 1024x512 trilinear mipmaps to eliminate jagged stair-stepping');
   assert.ok(html.includes('var seatY=-1.52,floorY=-3.562,crestY=1.78'), 'parlor chairs must have stately tall high-back rests');
   assert.ok(html.includes('function makeEspressoTex()') && html.includes('new THREE.LatheGeometry(mugProf,24)') && html.includes('new THREE.TubeGeometry(hCurve'), 'coffee mug must be hollow with curved handle and crema swirl texture');
   assert.ok(html.includes('function makeSteamTex()') && html.includes('var dustPts=new THREE.Points('), 'ambient steam wisps and dust motes must be active for parlor atmosphere');
   assert.ok(html.includes('var warmFill=new THREE.PointLight('), 'balanced warm/cool lighting must include unshadowed warm side fill');
 });
 
-test('Round 9 improvements: individual parquet plank maps, live coffee shader, 3D starry midnight sky & sphere Moon, titled mixed-color books, live clock', () => {
+test('Round 9 improvements: individual parquet plank maps, live coffee shader, colorful galaxy sky (NO mountains) & luminous 3D Moon, titled mixed-color books without horizontal stacks, live clock', () => {
   assert.ok(html.includes('function makeParquetMaps(') && html.includes('normalMap:pq.normalMap') && html.includes('roughnessMap:pq.roughnessMap'), 'floor must use paired normalMap and per-plank roughnessMap so every board reflects independently');
   assert.ok(html.includes('new THREE.ShaderMaterial({') && html.includes('roomRes.coffeeMat.uniforms.uTime.value=sec'), 'espresso surface must animate via lightweight swirling ShaderMaterial');
-  assert.ok(html.includes('function makeMidnightBackdropMat(') && html.includes('function addMidnightWindow(') && html.includes('addMidnightWindow(-1,skyMatN,cloudTexN,ridgeFarN,ridgeNearN,6.0,7.5,1.9,true)') && html.includes('addMidnightWindow(1,skyMatS,cloudTexS,ridgeFarS,ridgeNearS,5.6,7.0,1.8,false)'), 'windows must render distinct North/South volumetric midnight backdrops with a single Moon on North');
-  assert.ok(html.includes('var starCount=960') && html.includes('new THREE.Points(starGeo,starMat)'), '3D multi-depth twinkling starfield must render behind both windows');
-  assert.ok(html.includes('function makeLunarMaps(') && html.includes('new THREE.SphereGeometry(1.78,36,28)') && html.includes('vec3 earth=vec3(0.06,0.09,0.18)'), 'North window Moon must be a real 3D cratered sphere with directional gibbous terminator shading & earthshine');
-  assert.ok(html.includes('function makeBookSpineAtlas(') && html.includes('function pushTexturedBook(') && html.includes('var BOOK_SPINES=['), 'bookshelves must render mixed-color titled 3D leather books in 1 draw call');
+  assert.ok(html.includes('function makeMidnightBackdropMat(') && html.includes('function addMidnightWindow(') && html.includes('addMidnightWindow(-1,skyMatN,cloudTexN,6.0,7.5,1.9,true)') && html.includes('addMidnightWindow(1,skyMatS,cloudTexS,5.6,7.0,1.8,false)'), 'windows must render distinct North/South cosmic nebula backdrops with NO mountains and a single Moon on North');
+  assert.ok(!html.includes('ridgeFarN') && !html.includes('ridgeNearN'), 'mountain ridge planes must be removed completely');
+  assert.ok(html.includes('var starCount=1800') && html.includes('new THREE.Points(starGeo,starMat)'), 'dense 3D multi-depth twinkling starfield must render behind both windows');
+  assert.ok(html.includes('function makeLunarMaps(') && html.includes('new THREE.SphereGeometry(1.78,36,28)') && html.includes('vec3(0.90,0.96,1.08)'), 'North window Moon must be a luminous silvery ice-blue 3D sphere');
+  assert.ok(html.includes('function makeBookSpineAtlas(') && html.includes('function pushTexturedBook(') && html.includes('var BOOK_SPINES=[') && html.includes('var leanAng=0.22'), 'bookshelves must render mixed-color titled 3D leather books with empty gaps or diagonal leaning books instead of horizontal stacks');
+  assert.ok(!html.includes('bh1=0.145,bh2=0.145'), 'horizontal book stacks must be removed');
   assert.ok(html.includes('function addParlorChair('), 'two parlor chairs must sit opposite each other at the chess table');
   assert.ok(html.includes('function updateClockVisuals(') && html.includes('plungerW.position.y+=') && html.includes('clockTex.needsUpdate=true') && html.includes('return changed;'), '3D chess clock must dirty-check redraws and animate brass plungers cleanly');
   assert.ok(html.includes('matrixAutoUpdate=false'), 'static room meshes must freeze matrices');

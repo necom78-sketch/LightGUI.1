@@ -2206,47 +2206,61 @@ function makeMidnightBackdropMat(withAurora){
    'for(int i=0;i<4;i++){v+=a*noise(p);p=r*p*2.02;a*=0.5;}return v;}',
    'void main(){',
    'vec2 uv=vUv;float y=uv.y;',
-   // True deep velvet midnight night sky (dark enough so 3D stars & 3D moon pop dramatically!)
-   'vec3 zenith=vec3(0.008,0.014,0.048);',
-   'vec3 midSky=uAurora>0.5?vec3(0.018,0.036,0.095):vec3(0.022,0.020,0.082);',
-   'vec3 horiz=uAurora>0.5?vec3(0.065,0.098,0.195):vec3(0.11,0.068,0.165);',
-   'vec3 col=mix(horiz,midSky,smoothstep(0.08,0.42,y));',
-   'col=mix(col,zenith,smoothstep(0.40,0.92,y));',
-   // Deep cosmic Milky Way nebula river sweeping across midnight sky
-   'vec2 nuv=vec2(uv.x*2.2-uv.y*0.7,uv.y*2.6+uv.x*0.35);',
-   'float neb=fbm(nuv+vec2(uAurora*1.8,0.3));',
-   'float neb2=fbm(nuv*2.1-vec2(0.4,uTime*0.006));',
-   'float bd=(uv.y-0.41-(uv.x-0.5)*0.30)*3.4;',
-   'float band=exp(-bd*bd);',
-   'vec3 nCol=uAurora>0.5?mix(vec3(0.08,0.22,0.52),vec3(0.36,0.16,0.58),neb2):mix(vec3(0.46,0.18,0.52),vec3(0.12,0.26,0.62),neb2);',
-   'col+=nCol*band*smoothstep(0.24,0.78,neb)*0.82;',
-   // Shimmering ethereal Aurora Borealis curtains positioned right across the upper window glass (North only!)
-   'if(uAurora>0.5){',
-   ' float aw=uv.x*4.4+sin(uv.x*5.2+uTime*0.16)*0.44;',
-   ' float r1=sin(aw*1.9+uTime*0.24)*0.045+0.46;',
-   ' float d1=(y-r1)*9.5;',
-   ' float ray=0.62+0.38*sin(uv.x*42.0-uTime*0.42+neb*3.2);',
-   ' float c1=exp(-d1*d1)*smoothstep(0.24,0.78,fbm(vec2(uv.x*4.2-uTime*0.03,y*1.4)))*ray;',
-   ' float r2=sin(aw*2.7-uTime*0.19+1.9)*0.042+0.37;',
-   ' float d2=(y-r2)*11.0;',
-   ' float c2=exp(-d2*d2)*smoothstep(0.28,0.82,fbm(vec2(uv.x*5.0+uTime*0.025,y*1.8+2.1)));',
-   ' col+=mix(vec3(0.08,0.92,0.72),vec3(0.48,0.24,0.96),clamp((y-0.36)*3.6,0.0,1.0))*c1*0.52;',
-   ' col+=mix(vec3(0.16,0.76,0.94),vec3(0.66,0.24,0.86),clamp((y-0.28)*3.8,0.0,1.0))*c2*0.36;',
-   '}else{',
-   // Subtle deep twilight-violet cosmic glow on South horizon
-   ' float hd=(y-0.28)*5.2;',
-   ' col+=vec3(0.50,0.22,0.44)*exp(-hd*hd)*0.26;',
+   // Rich deep cosmic royal-indigo sky matching luminous galaxy palette (NO mountains!)
+   'vec3 zenith=vec3(0.012,0.022,0.125);',
+   'vec3 midSky=uAurora>0.5?vec3(0.032,0.068,0.285):vec3(0.038,0.038,0.245);',
+   'vec3 horiz=uAurora>0.5?vec3(0.115,0.165,0.465):vec3(0.165,0.088,0.345);',
+   'vec3 col=mix(horiz,midSky,smoothstep(0.16,0.46,y));',
+   'col=mix(col,zenith,smoothstep(0.42,0.82,y));',
+   // Dramatic sweeping diagonal Milky Way nebula across the visible window (u:0.22..0.78, v:0.21..0.56)
+   'vec2 p=vec2((uv.x-0.5)*2.2,(uv.y-0.37)*2.6);',
+   'float diag=p.y-(uAurora>0.5?-0.42:0.35)*p.x+0.12;',
+   'float nebCore=exp(-diag*diag*4.2);',
+   'float nebWide=exp(-diag*diag*1.5);',
+   'float n1=fbm(p*2.1+vec2(uAurora*1.4,uTime*0.008));',
+   'float n2=fbm(p*3.8-vec2(n1*1.1,-uTime*0.011));',
+   'float n3=fbm(p*6.2+vec2(uAurora*2.7,-n2*0.8));',
+   // Vibrant sapphire/electric-cyan + orchid-magenta/violet + luminous white-blue stardust clouds
+   'vec3 cCyan=vec3(0.12,0.56,1.00);',
+   'vec3 cRoyal=vec3(0.16,0.24,0.86);',
+   'vec3 cMag=vec3(0.84,0.22,0.78);',
+   'vec3 cViol=vec3(0.48,0.18,0.86);',
+   'vec3 cCore=vec3(0.82,0.92,1.00);',
+   'vec3 nCol=mix(cRoyal,cCyan,smoothstep(0.32,0.76,n1));',
+   'nCol=mix(nCol,uAurora>0.5?cMag:cViol,smoothstep(0.42,0.82,n2));',
+   'col+=nCol*nebWide*(0.24+0.78*smoothstep(0.24,0.82,n1))*0.92;',
+   // Secondary magenta-violet stardust plume along lower-right & left edge
+   'float pl1=exp(-dot(p-vec2(-0.34,-0.16),p-vec2(-0.34,-0.16))*2.4);',
+   'float pl2=exp(-dot(p-vec2(0.42,-0.24),p-vec2(0.42,-0.24))*2.6);',
+   'col+=(uAurora>0.5?vec3(0.22,0.58,1.0):vec3(0.68,0.22,0.82))*pl1*smoothstep(0.26,0.80,n2)*0.72;',
+   'col+=(uAurora>0.5?vec3(0.86,0.24,0.76):vec3(0.22,0.52,0.96))*pl2*smoothstep(0.24,0.78,n1)*0.78;',
+   // Bright silky white-periwinkle galactic core shimmer
+   'float coreMask=nebCore*smoothstep(0.48,0.90,n1*0.6+n2*0.4);',
+   'col+=cCore*coreMask*0.76;',
+   // Lush cosmic glowing lower horizon mist (replaces mountains completely!)
+   'float md=max(y-0.21,0.0)*5.2;float mist=exp(-md*md);',
+   'float mwisp=0.55+0.45*fbm(vec2(uv.x*5.2-uTime*0.02,y*3.2));',
+   'col+=mix(vec3(0.32,0.24,0.74),vec3(0.74,0.34,0.82),n2)*mist*mwisp*0.42;',
+   // Dense fine background stardust twinkling softly inside nebula
+   'vec2 sc=floor(uv*vec2(260.0,180.0));',
+   'vec2 sf=fract(uv*vec2(260.0,180.0))-0.5;',
+   'float sh=hash(sc+uAurora*31.0);',
+   'if(sh>0.962){',
+   ' float tw=0.55+0.45*sin(uTime*(1.6+sh*2.4)+sh*90.0);',
+   ' float sd=length(sf);',
+   ' float sbr=smoothstep(0.42,0.0,sd)*tw*(0.45+0.55*(sh-0.962)/0.038);',
+   ' col+=mix(vec3(0.75,0.88,1.0),vec3(1.0,0.84,0.98),fract(sh*47.0))*sbr*1.15;',
    '}',
-   // Occasional crisp diagonal shooting star
-   'float sp=fract(uTime*0.09+uAurora*0.47);',
-   'if(sp<0.12&&y>0.38){',
-   ' float ts=sp/0.12;',
-   ' vec2 hd=vec2(0.18+ts*0.64,0.82-ts*0.24);',
+   // Occasional subtle shooting star high in window
+   'float sp=fract(uTime*0.085+uAurora*0.43);',
+   'if(sp<0.10&&y>0.30&&y<0.58){',
+   ' float ts=sp/0.10;',
+   ' vec2 hd=vec2(0.24+ts*0.46,0.54-ts*0.16);',
    ' vec2 rel=uv-hd;',
-   ' float al=dot(rel,normalize(vec2(-0.64,0.24)));',
-   ' float pr=abs(dot(rel,normalize(vec2(0.24,0.64))));',
-   ' float tr=smoothstep(0.006,0.0,pr)*smoothstep(0.14,0.0,al)*step(0.0,al)*sin(ts*3.14159);',
-   ' col+=vec3(0.88,0.95,1.0)*tr*0.95;',
+   ' float al=dot(rel,normalize(vec2(-0.46,0.16)));',
+   ' float pr=abs(dot(rel,normalize(vec2(0.16,0.46))));',
+   ' float tr=smoothstep(0.005,0.0,pr)*smoothstep(0.12,0.0,al)*step(0.0,al)*sin(ts*3.14159);',
+   ' col+=vec3(0.90,0.96,1.0)*tr*0.95;',
    '}',
    'gl_FragColor=vec4(col,1.0);',
    '}'
@@ -2259,37 +2273,38 @@ function makeLunarMaps(maxAniso){
  var w=512,h=256,c=document.createElement('canvas'),b=document.createElement('canvas');
  c.width=b.width=w;c.height=b.height=h;
  var x=c.getContext('2d'),bx=b.getContext('2d');
- x.fillStyle='#dad6cc';x.fillRect(0,0,w,h);
+ // Pearlescent silvery ice-blue Moon albedo matching the luminous fantasy night sky
+ x.fillStyle='#dce6ff';x.fillRect(0,0,w,h);
  bx.fillStyle='#808080';bx.fillRect(0,0,w,h);
  var seed=4242;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
- // Soft lunar maria (dark basaltic plains visible from Earth)
- for(var m=0;m<24;m++){
-  var mx=rnd()*w,my=(0.18+rnd()*0.64)*h,mr=18+rnd()*56;
-  var mg=x.createRadialGradient(mx,my,mr*0.1,mx,my,mr);
-  mg.addColorStop(0,'rgba(92,94,104,'+(0.28+rnd()*0.26)+')');
-  mg.addColorStop(1,'rgba(92,94,104,0)');
+ // Soft blue-violet lunar maria
+ for(var m=0;m<28;m++){
+  var mx=rnd()*w,my=(0.14+rnd()*0.72)*h,mr=16+rnd()*58;
+  var mg=x.createRadialGradient(mx,my,mr*0.08,mx,my,mr);
+  mg.addColorStop(0,'rgba(116,136,188,'+(0.26+rnd()*0.22)+')');
+  mg.addColorStop(1,'rgba(116,136,188,0)');
   x.fillStyle=mg;x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fill();
  }
- // Crisp sculpted impact craters with delicate ejecta rims & soft recessed bowls (natural NASA-like relief)
- for(var k=0;k<110;k++){
-  var cx=rnd()*w,cy=(0.08+rnd()*0.84)*h,cr=2.0+Math.pow(rnd(),2.6)*14;
+ // Delicate mottled surface texture & soft realistic craters
+ for(var k=0;k<120;k++){
+  var cx=rnd()*w,cy=(0.08+rnd()*0.84)*h,cr=1.8+Math.pow(rnd(),2.8)*12;
   var ag=x.createRadialGradient(cx-cr*0.14,cy-cr*0.14,cr*0.1,cx,cy,cr);
-  ag.addColorStop(0,'rgba(116,114,110,0.22)');
-  ag.addColorStop(0.72,'rgba(168,164,158,0.10)');
-  ag.addColorStop(0.90,'rgba(242,238,230,0.26)');
-  ag.addColorStop(1,'rgba(242,238,230,0)');
+  ag.addColorStop(0,'rgba(128,144,186,0.18)');
+  ag.addColorStop(0.74,'rgba(182,196,232,0.08)');
+  ag.addColorStop(0.92,'rgba(248,250,255,0.22)');
+  ag.addColorStop(1,'rgba(248,250,255,0)');
   x.fillStyle=ag;x.beginPath();x.arc(cx,cy,cr,0,Math.PI*2);x.fill();
   var bg=bx.createRadialGradient(cx,cy,cr*0.08,cx,cy,cr);
-  bg.addColorStop(0,'rgba(78,78,78,0.42)');
-  bg.addColorStop(0.72,'rgba(110,110,110,0.18)');
-  bg.addColorStop(0.92,'rgba(182,182,182,0.42)');
+  bg.addColorStop(0,'rgba(86,86,86,0.36)');
+  bg.addColorStop(0.72,'rgba(114,114,114,0.14)');
+  bg.addColorStop(0.92,'rgba(174,174,174,0.36)');
   bg.addColorStop(1,'rgba(128,128,128,0)');
   bx.fillStyle=bg;bx.beginPath();bx.arc(cx,cy,cr,0,Math.PI*2);bx.fill();
  }
- // Fine lunar regolith grain
- for(var g=0;g<900;g++){
+ // Fine lunar regolith sparkle grain
+ for(var g=0;g<1200;g++){
   var gx=rnd()*w,gy=rnd()*h,gs=1+rnd()*2;
-  x.fillStyle=g%2?'rgba(255,250,240,0.10)':'rgba(60,58,56,0.10)';
+  x.fillStyle=g%2?'rgba(255,255,255,0.12)':'rgba(96,112,158,0.10)';
   x.fillRect(gx,gy,gs,gs);
  }
  var map=new THREE.CanvasTexture(c),bump=new THREE.CanvasTexture(b);
@@ -2300,11 +2315,11 @@ function makeLunarMaps(maxAniso){
 function makeMoonGlowTex(){
  var s=256,c=document.createElement('canvas');c.width=c.height=s;
  var x=c.getContext('2d');
- var g=x.createRadialGradient(s/2,s/2,s*0.10,s/2,s/2,s*0.50);
- g.addColorStop(0,'rgba(210,228,255,0.72)');
- g.addColorStop(0.32,'rgba(148,186,255,0.34)');
- g.addColorStop(0.65,'rgba(72,112,210,0.11)');
- g.addColorStop(1,'rgba(20,40,90,0)');
+ var g=x.createRadialGradient(s/2,s/2,s*0.14,s/2,s/2,s*0.50);
+ g.addColorStop(0,'rgba(220,236,255,0.85)');
+ g.addColorStop(0.28,'rgba(130,178,255,0.44)');
+ g.addColorStop(0.62,'rgba(92,102,226,0.14)');
+ g.addColorStop(1,'rgba(24,36,110,0)');
  x.fillStyle=g;x.fillRect(0,0,s,s);
  var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
@@ -2523,7 +2538,7 @@ function makeBookSpineAtlas(maxAniso){
  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso||1;
  return t;
 }
-function pushTexturedBook(list,w,h,d,tx,ty,tz,spineIdx,horizontal){
+function pushTexturedBook(list,w,h,d,tx,ty,tz,spineIdx,tiltZ){
  var g=new THREE.BoxGeometry(w,h,d);
  var nrm=g.attributes.normal,uv=g.attributes.uv;
  var col=spineIdx%8,row=Math.floor(spineIdx/8)%2;
@@ -2535,14 +2550,14 @@ function pushTexturedBook(list,w,h,d,tx,ty,tz,spineIdx,horizontal){
   var u=uv.getX(i),v=uv.getY(i);
   if(nz>0.5){
    // Front & back faces = book spine with title, gold fillets & volume numeral!
-   if(horizontal){uv.setXY(i,u0+v*(u1-u0),vBot+u*(vTop-vBot));}
-   else{uv.setXY(i,u0+u*(u1-u0),vBot+v*(vTop-vBot));}
+   uv.setXY(i,u0+u*(u1-u0),vBot+v*(vTop-vBot));
   }else if(ny>0.5||nx>0.5){
    // Top & sides = warm cream parchment page block from bottom strip (v: 0.01..0.11)
    uv.setXY(i,u*0.8+0.1,0.015+v*0.09);
   }
  }
  uv.needsUpdate=true;
+ if(tiltZ)g.rotateZ(tiltZ);
  g.translate(tx,ty,tz);
  list.push(g);
 }
@@ -2795,6 +2810,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
      var setIdx=Math.floor(brnd()*16);
      var setRemaining=brnd()<0.48?(2+Math.floor(brnd()*3)):1;
      var setH=baseH+(brnd()-0.5)*0.032;
+     var shelfTop=sy+0.06;
      while(curX<endX){
       var rem=endX-curX;
       if(setRemaining<=0){
@@ -2804,10 +2820,24 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
        setRemaining=brnd()<0.46?(2+Math.floor(brnd()*3)):1;
        setH=baseH+(brnd()-0.5)*0.036;
       }
-      if(rem>0.64&&rem<0.86&&brnd()<0.38){
-       var sw=0.60,sd=0.56,bh1=0.145,bh2=0.145;
-       pushTexturedBook(bookParts,sw,bh1,sd,curX+sw*0.5,sy+0.06+bh1*0.5,wz-ws*0.04,setIdx,true);
-       pushTexturedBook(bookParts,sw,bh2,sd,curX+sw*0.5,sy+0.06+bh1+bh2*0.5,wz-ws*0.04,(setIdx+5)%16,true);
+      // NO horizontal stacks! At shelf ends, either leave natural empty space OR lean 1–2 books diagonally!
+      if(rem>0.36&&rem<0.94){
+       if(brnd()<0.52){
+        break; // Clean open library shelf gap
+       }
+       var leanAng=0.22+brnd()*0.16; // +12°..22° leaning gently right-top toward left upright neighbor
+       var lbw=0.160,lbh=setH+(brnd()-0.5)*0.018,lbd=0.58;
+       var halfSpanX=0.5*(lbw*Math.cos(leanAng)+lbh*Math.sin(leanAng));
+       var halfSpanY=0.5*(lbw*Math.sin(leanAng)+lbh*Math.cos(leanAng));
+       var lx=curX+halfSpanX+0.006;
+       if(lx+halfSpanX<=endX+0.01){
+        pushTexturedBook(bookParts,lbw,lbh,lbd,lx,shelfTop+halfSpanY,wz-ws*0.05,setIdx,leanAng);
+        curX=lx+halfSpanX+0.014;
+        if(endX-curX>halfSpanX*2+0.03&&brnd()<0.45){
+         var lbIdx=(setIdx+4)%16,lx2=curX+halfSpanX;
+         pushTexturedBook(bookParts,lbw,lbh*0.97,lbd,lx2,shelfTop+halfSpanY*0.97,wz-ws*0.04,lbIdx,leanAng+0.05);
+        }
+       }
        break;
       }
       var bw=0.165+(brnd()-0.5)*0.034;
@@ -2815,7 +2845,9 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
       var bd=0.58+(brnd()-0.5)*0.020;
       if(curX+bw>endX+0.02)break;
       var zPop=(brnd()-0.5)*0.022;
-      pushTexturedBook(bookParts,bw,bh,bd,curX+bw*0.5,sy+0.06+bh*0.5,wz-ws*(0.06-zPop),setIdx,false);
+      // Occasional tiny casual tilt on upright books for lived-in realism
+      var tinyTilt=0;
+      pushTexturedBook(bookParts,bw,bh,bd,curX+bw*0.5,shelfTop+bh*0.5,wz-ws*(0.06-zPop),setIdx,tinyTilt);
       curX+=bw+0.008;
       setRemaining--;
      }
@@ -2869,8 +2901,8 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   rg.translate(clkX+clkFaceFrontX+nxClk*0.040,clkFaceY+nyClk*0.040,zOff);
   accParts.push(rg);
  }
- makeClockFaceMesh(-0.40,0,0.5);
- makeClockFaceMesh(0.40,0.5,1.0);
+ makeClockFaceMesh(-0.40,0.004,0.496);
+ makeClockFaceMesh(0.40,0.504,0.996);
  // Authentic mahogany rear side (-X): subtle recessed brass maker's plaque & brass key-winding rings (NO rear dials!)
  var bkPlate=new THREE.BoxGeometry(0.016,0.16,0.56);bkPlate.translate(clkX+clkBackX-0.026,0.30,0);accParts.push(bkPlate);
  [-0.40,0.40].forEach(function(kz){
@@ -2952,7 +2984,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  }
  scene.add(steamGroup);
 
- // ====== TRUE 3D VOLUMETRIC MIDNIGHT FANTASY SKY (deep depth, 1000+ twinkling 3D stars, REAL 3D cratered Moon sphere, parallax ridges & clouds!) ======
+ // ====== TRUE 3D VOLUMETRIC GALAXY NIGHT SKY (NO mountains! Colorful nebula, 1800 twinkling 3D stars, luminous ice-blue 3D Moon sphere!) ======
  var skyMatN=makeMidnightBackdropMat(true);
  var skyMatS=makeMidnightBackdropMat(false);
  var cloudTexN=makeCloudBandTex();cloudTexN.repeat.set(2,1);
@@ -2960,27 +2992,23 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  var glassSheenMat=new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:0.03,depthWrite:false});
  var moonTex=makeLunarMaps(maxAniso);
  var moonGlowTex=makeMoonGlowTex();
- var ridgeFarN=makeMountainRidgeTex('#0e172c','rgba(110,152,224,0.62)',false);
- var ridgeNearN=makeMountainRidgeTex('#070b18','rgba(74,104,172,0.48)',true);
- var ridgeFarS=makeMountainRidgeTex('#161028','rgba(156,108,188,0.52)',false);
- var ridgeNearS=makeMountainRidgeTex('#080612','rgba(92,72,148,0.40)',true);
  var moonMesh=null;
 
  // 3D multi-depth twinkling starfield behind BOTH windows (1 single draw call!)
- var starCount=960,starPos=new Float32Array(starCount*3),starCol=new Float32Array(starCount*3),starPh=new Float32Array(starCount),starSz=new Float32Array(starCount);
+ var starCount=1800,starPos=new Float32Array(starCount*3),starCol=new Float32Array(starCount*3),starPh=new Float32Array(starCount),starSz=new Float32Array(starCount);
  var sSeed=5150;function srnd(){sSeed=(sSeed*1664525+1013904223)>>>0;return sSeed/4294967296;}
  for(var st=0;st<starCount;st++){
   var side=(st<starCount/2)?-1:1;
   starPos[st*3]=(srnd()-0.5)*28;
-  starPos[st*3+1]=-1.5+srnd()*15.5;
+  starPos[st*3+1]=-2.4+srnd()*16.0;
   starPos[st*3+2]=side*(24.5+srnd()*11.0);
   var temp=srnd();
-  if(temp<0.25){starCol[st*3]=0.74;starCol[st*3+1]=0.86;starCol[st*3+2]=1.0;}
-  else if(temp<0.55){starCol[st*3]=1.0;starCol[st*3+1]=0.98;starCol[st*3+2]=0.94;}
-  else if(temp<0.82){starCol[st*3]=1.0;starCol[st*3+1]=0.90;starCol[st*3+2]=0.74;}
-  else{starCol[st*3]=0.82;starCol[st*3+1]=0.76;starCol[st*3+2]=1.0;}
+  if(temp<0.30){starCol[st*3]=0.70;starCol[st*3+1]=0.86;starCol[st*3+2]=1.0;}
+  else if(temp<0.62){starCol[st*3]=1.0;starCol[st*3+1]=0.99;starCol[st*3+2]=0.98;}
+  else if(temp<0.84){starCol[st*3]=0.94;starCol[st*3+1]=0.74;starCol[st*3+2]=1.0;}
+  else{starCol[st*3]=0.68;starCol[st*3+1]=0.92;starCol[st*3+2]=1.0;}
   starPh[st]=srnd()*6.283;
-  starSz[st]=0.8+Math.pow(srnd(),2.4)*3.1;
+  starSz[st]=0.65+Math.pow(srnd(),2.8)*3.1;
  }
  var starGeo=new THREE.BufferGeometry();
  starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
@@ -2993,10 +3021,10 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
    'attribute vec3 aCol;attribute float aPh;attribute float aSz;',
    'uniform float uTime;uniform float uPix;varying vec3 vCol;varying float vTw;',
    'void main(){',
-   'vCol=aCol;vTw=0.62+0.38*sin(uTime*(1.4+aSz*0.65)+aPh);',
+   'vCol=aCol;vTw=0.60+0.40*sin(uTime*(1.4+aSz*0.65)+aPh);',
    'vec4 mv=modelViewMatrix*vec4(position,1.0);',
    'gl_Position=projectionMatrix*mv;',
-   'gl_PointSize=clamp(aSz*uPix*1.75,1.5,7.5);}'
+   'gl_PointSize=clamp(aSz*uPix*1.7,1.4,7.0);}'
   ].join('\n'),
   fragmentShader:[
    'varying vec3 vCol;varying float vTw;',
@@ -3011,16 +3039,15 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  var starPts=new THREE.Points(starGeo,starMat);
  starPts.frustumCulled=false;scene.add(starPts);
 
- function addMidnightWindow(zSign,skyMat,cloudTex,rFar,rNear,wW,wH,yMid,withMoon){
+ function addMidnightWindow(zSign,skyMat,cloudTex,wW,wH,yMid,withMoon){
   var rotY=zSign>0?Math.PI:0;
-  // Deep curved midnight cosmos backdrop far behind window for true 3D depth
+  // Deep curved colorful cosmic nebula backdrop far behind window (NO mountains!)
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(34,22),skyMat);
   sky.rotation.y=rotY;sky.position.set(0,yMid+2.5,zSign*36.5);sky.matrixAutoUpdate=false;sky.updateMatrix();scene.add(sky);
-  // Real 3D Moon sphere + atmospheric volumetric halo (North window ONLY!)
+  // Real luminous pearlescent ice-blue FULL 3D Moon sphere + atmospheric halo (North window ONLY!)
   if(withMoon){
-   var moonHalo=new THREE.Mesh(new THREE.PlaneGeometry(7.8,7.8),new THREE.MeshBasicMaterial({map:moonGlowTex,transparent:true,opacity:0.65,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
-   moonHalo.position.set(1.75,4.0,-30.5);moonHalo.matrixAutoUpdate=false;moonHalo.updateMatrix();scene.add(moonHalo);
-   // Real 3D gibbous cratered Moon shader (spherical terminator shading + crater relief + earthshine + Fresnel rim!)
+   var moonHalo=new THREE.Mesh(new THREE.PlaneGeometry(8.4,8.4),new THREE.MeshBasicMaterial({map:moonGlowTex,transparent:true,opacity:0.78,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+   moonHalo.position.set(1.85,3.7,-30.5);moonHalo.matrixAutoUpdate=false;moonHalo.updateMatrix();scene.add(moonHalo);
    var moonMat=new THREE.ShaderMaterial({
     uniforms:{uMap:{value:moonTex.map},uBump:{value:moonTex.bumpMap}},
     vertexShader:[
@@ -3034,39 +3061,32 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
      'uniform sampler2D uMap;uniform sampler2D uBump;varying vec2 vUv;varying vec3 vNrm;varying vec3 vViewPos;',
      'void main(){',
      'vec3 n=normalize(vNrm);vec3 v=normalize(vViewPos);',
-     'vec3 l=normalize(vec3(0.68,0.34,0.65));',
+     'vec3 l=normalize(vec3(0.32,0.22,0.92));',
      'vec3 alb=texture2D(uMap,vUv).rgb;',
      'float h0=texture2D(uBump,vUv).r;',
      'float hx=texture2D(uBump,vUv+vec2(0.0022,0.0)).r-h0;',
      'float hy=texture2D(uBump,vUv+vec2(0.0,0.0044)).r-h0;',
-     'vec3 nb=normalize(n+vec3(-hx*1.45,-hy*1.45,0.0));',
+     'vec3 nb=normalize(n+vec3(-hx*1.15,-hy*1.15,0.0));',
      'float ndl=max(dot(nb,l),0.0);',
-     'float term=smoothstep(0.0,0.32,ndl);',
      'float fres=1.0-max(dot(n,v),0.0);fres=fres*fres;',
-     'vec3 earth=vec3(0.06,0.09,0.18)*alb*1.4;',
-     'vec3 lit=alb*(0.12+ndl*1.12)*vec3(1.0,0.98,0.93);',
-     'vec3 rim=vec3(0.62,0.78,1.0)*fres*(0.24+0.68*term);',
-     'gl_FragColor=vec4(mix(earth,lit,term)+rim,1.0);}'
+     'vec3 lit=alb*(0.52+ndl*0.62)*vec3(0.90,0.96,1.08);',
+     'vec3 rim=vec3(0.76,0.90,1.0)*fres*0.82;',
+     'gl_FragColor=vec4(lit+rim,1.0);}'
     ].join('\n'),
     fog:false
    });
    moonMesh=new THREE.Mesh(new THREE.SphereGeometry(1.78,36,28),moonMat);
-   moonMesh.position.set(1.75,4.0,-29.2);moonMesh.rotation.y=0.9;scene.add(moonMesh);
+   moonMesh.position.set(1.85,3.7,-29.2);moonMesh.rotation.y=0.9;scene.add(moonMesh);
   }
-  // Parallax translucent drifting cloud band sitting between mountains and moon
-  var cld=new THREE.Mesh(new THREE.PlaneGeometry(24,5.4),new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:0.46,depthWrite:false,fog:false}));
-  cld.rotation.y=rotY;cld.position.set(0,1.4,zSign*26.6);cld.matrixAutoUpdate=false;cld.updateMatrix();scene.add(cld);
-  // Two distinct 3D mountain ridge depth planes (genuine parallax shift as camera orbits!)
-  var mf=new THREE.Mesh(new THREE.PlaneGeometry(22,6.2),new THREE.MeshBasicMaterial({map:rFar,transparent:true,depthWrite:false,fog:false}));
-  mf.rotation.y=rotY;mf.position.set(0,-0.4,zSign*27.8);mf.matrixAutoUpdate=false;mf.updateMatrix();scene.add(mf);
-  var mn=new THREE.Mesh(new THREE.PlaneGeometry(19,5.0),new THREE.MeshBasicMaterial({map:rNear,transparent:true,depthWrite:false,fog:false}));
-  mn.rotation.y=rotY;mn.position.set(0,-1.05,zSign*24.2);mn.matrixAutoUpdate=false;mn.updateMatrix();scene.add(mn);
+  // Soft translucent drifting cosmic mist band (low parallax layer, NO mountain silhouettes!)
+  var cld=new THREE.Mesh(new THREE.PlaneGeometry(24,4.8),new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:0.32,depthWrite:false,fog:false}));
+  cld.rotation.y=rotY;cld.position.set(0,-0.4,zSign*26.6);cld.matrixAutoUpdate=false;cld.updateMatrix();scene.add(cld);
   // Subtle window glass sheen inside reveal
   var gls=new THREE.Mesh(new THREE.PlaneGeometry(wW,wH),glassSheenMat);
   gls.rotation.y=rotY;gls.position.set(0,yMid,zSign*19.72);gls.matrixAutoUpdate=false;gls.updateMatrix();scene.add(gls);
  }
- addMidnightWindow(-1,skyMatN,cloudTexN,ridgeFarN,ridgeNearN,6.0,7.5,1.9,true);
- addMidnightWindow(1,skyMatS,cloudTexS,ridgeFarS,ridgeNearS,5.6,7.0,1.8,false);
+ addMidnightWindow(-1,skyMatN,cloudTexN,6.0,7.5,1.9,true);
+ addMidnightWindow(1,skyMatS,cloudTexS,5.6,7.0,1.8,false);
 
  // Grounded parlor wall sconces with brass backplates, swan-neck arms & warm parchment shades
  for(var si=-1;si<=1;si+=2){
@@ -3079,13 +3099,15 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   });
  }
 
- // Sharp 512x256 non-mipmapped PURE MECHANICAL ANALOG dial atlas (NO digital LCD box, NO flicker!)
- var dlc=document.createElement('canvas');dlc.width=512;dlc.height=256;
+ // Supersampled 1024x512 TRILINEAR MIPMAPPED dial atlas (eliminates jagged stair-stepping/"лесенки" at ALL angles!)
+ var dlc=document.createElement('canvas');dlc.width=1024;dlc.height=512;
  var dlx=dlc.getContext('2d');
  var clockTex=new THREE.CanvasTexture(dlc);
  clockTex.colorSpace=THREE.SRGBColorSpace;
- clockTex.generateMipmaps=false;
- clockTex.minFilter=THREE.LinearFilter;
+ clockTex.wrapS=THREE.ClampToEdgeWrapping;
+ clockTex.wrapT=THREE.ClampToEdgeWrapping;
+ clockTex.generateMipmaps=true;
+ clockTex.minFilter=THREE.LinearMipmapLinearFilter;
  clockTex.magFilter=THREE.LinearFilter;
  clockTex.anisotropy=maxAniso;
  var lastClkKey='';
@@ -3097,10 +3119,10 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   dgrad.addColorStop(0.82,active?'#e3d3ae':'#ccb992');
   dgrad.addColorStop(1,'#ab9062');
   dlx.fillStyle=dgrad;dlx.fillRect(ox,0,256,256);
-  // Outer brass chapter rim & classic railway minute track
+  // Outer brass chapter rim & classic railway minute track (balanced stroke weight for crisp mipmaps)
   dlx.strokeStyle=active?'#8a5612':'#382617';dlx.lineWidth=8;dlx.beginPath();dlx.arc(cx,cy,118,0,Math.PI*2);dlx.stroke();
-  dlx.strokeStyle='#1d140d';dlx.lineWidth=2.6;dlx.beginPath();dlx.arc(cx,cy,106,0,Math.PI*2);dlx.stroke();
-  dlx.beginPath();dlx.arc(cx,cy,98,0,Math.PI*2);dlx.stroke();
+  dlx.strokeStyle='#1d140d';dlx.lineWidth=3.0;dlx.beginPath();dlx.arc(cx,cy,106,0,Math.PI*2);dlx.stroke();
+  dlx.lineWidth=2.4;dlx.beginPath();dlx.arc(cx,cy,98,0,Math.PI*2);dlx.stroke();
   // 60 crisp minute ticks + 12 bold hour ticks
   for(var mn=0;mn<60;mn++){
    var ma=mn*Math.PI/30;
@@ -3186,6 +3208,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
    var key=clkOn?('G|'+actOn+'|'+turnW+'|'+Math.floor(wMs/1000)+'|'+Math.floor(bMs/1000)):('W|'+Math.floor(Date.now()/1000));
    if(key!==lastClkKey){
     lastClkKey=key;
+    dlx.setTransform(2,0,0,2,0,0);
     drawOneDial(0,bMs,!turnW&&actOn,!clkOn,'B');
     drawOneDial(256,wMs,turnW&&actOn,!clkOn,'W');
     clockTex.needsUpdate=true;
