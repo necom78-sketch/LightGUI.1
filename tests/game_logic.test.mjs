@@ -198,7 +198,7 @@ test('Round 8 improvements: MIT 3D Staunton models, single-sided pure analog clo
   assert.ok(!html.includes('clkBotHalfX'), 'double-sided symmetric clock must be removed');
   assert.ok(html.includes('makeClockFaceMesh(-0.40,0.004,0.496)') && html.includes('makeClockFaceMesh(0.40,0.504,0.996)'), 'chess clock must have front (+X) analog dials with inset UV edges');
   assert.ok(!html.includes('fillText(txt') && html.includes("dlx.fillText('GARDE'"), 'chess clock must be pure mechanical analog with NO digital LCD text box');
-  assert.ok(html.includes('new THREE.TorusGeometry(bezelR,0.022,10,32)'), 'clock bezels must use hollow TorusGeometry with no solid disk behind dials');
+  assert.ok(html.includes('new THREE.TorusGeometry(bezelR,0.020,10,32)'), 'clock bezels must use hollow TorusGeometry with no solid disk behind dials');
   assert.ok(html.includes('dlc.width=1024;dlc.height=512') && html.includes('clockTex.generateMipmaps=true') && html.includes('clockTex.minFilter=THREE.LinearMipmapLinearFilter'), 'clockTex must use supersampled 1024x512 trilinear mipmaps to eliminate jagged stair-stepping');
   assert.ok(html.includes('var seatY=-1.52,floorY=-3.562,crestY=1.78'), 'parlor chairs must have stately tall high-back rests');
   assert.ok(html.includes('function makeEspressoTex()') && html.includes('new THREE.LatheGeometry(mugProf,24)') && html.includes('new THREE.TubeGeometry(hCurve'), 'coffee mug must be hollow with curved handle and crema swirl texture');
@@ -211,9 +211,9 @@ test('Round 9 improvements: individual parquet plank maps, live coffee shader, c
   assert.ok(html.includes('new THREE.ShaderMaterial({') && html.includes('roomRes.coffeeMat.uniforms.uTime.value=sec'), 'espresso surface must animate via lightweight swirling ShaderMaterial');
   assert.ok(html.includes('function makeMidnightBackdropMat(') && html.includes('function addMidnightWindow(') && html.includes('addMidnightWindow(-1,skyMatN,cloudTexN,6.0,7.5,1.9,true)') && html.includes('addMidnightWindow(1,skyMatS,cloudTexS,5.6,7.0,1.8,false)'), 'windows must render distinct North/South cosmic nebula backdrops with NO mountains and a single Moon on North');
   assert.ok(!html.includes('ridgeFarN') && !html.includes('ridgeNearN'), 'mountain ridge planes must be removed completely');
-  assert.ok(html.includes('var starCount=1800') && html.includes('new THREE.Points(starGeo,starMat)'), 'dense 3D multi-depth twinkling starfield must render behind both windows');
+  assert.ok(html.includes('makeStarField(-1,900)') && html.includes('makeStarField(1,900)') && html.includes('new THREE.Points(sg,starMat)'), 'dense split frustum-culled 3D multi-depth twinkling starfields must render behind both windows');
   assert.ok(html.includes('function makeLunarMaps(') && html.includes('new THREE.SphereGeometry(1.78,36,28)') && html.includes('vec3(0.90,0.96,1.08)'), 'North window Moon must be a luminous silvery ice-blue 3D sphere');
-  assert.ok(html.includes('function makeBookSpineAtlas(') && html.includes('function pushTexturedBook(') && html.includes('var BOOK_SPINES=[') && html.includes('var leanAng=0.22'), 'bookshelves must render mixed-color titled 3D leather books with empty gaps or diagonal leaning books instead of horizontal stacks');
+  assert.ok(html.includes('function makeBookSpineAtlas(') && html.includes('function pushTexturedBook(') && html.includes('var BOOK_SPINES=[') && html.includes('var mode=brnd()'), 'bookshelves must render mixed-color titled 3D leather books with empty gaps or varied organic diagonal leaning books instead of horizontal stacks');
   assert.ok(!html.includes('bh1=0.145,bh2=0.145'), 'horizontal book stacks must be removed');
   assert.ok(html.includes('function addParlorChair('), 'two parlor chairs must sit opposite each other at the chess table');
   assert.ok(html.includes('function updateClockVisuals(') && html.includes('plungerW.position.y+=') && html.includes('clockTex.needsUpdate=true') && html.includes('return changed;'), '3D chess clock must dirty-check redraws and animate brass plungers cleanly');
@@ -224,7 +224,7 @@ test('Round 10 zero-quality-loss optimizations: matte natural wood, real-time dr
   assert.ok(!html.includes('MeshLambertMaterial'), 'matte room meshes must use full per-pixel MeshStandardMaterial instead of flat Gouraud Lambert shading');
   assert.ok(!html.includes('scene.environment=envRT.texture') && html.includes('var envTex=envRT.texture') && html.includes('envMap:envTex'), 'PMREM envMap must bind selectively to hero reflective materials only');
   assert.ok(html.includes('roughness:0.80,metalness:0.0'), 'tableMat must be matte natural wood with zero glossy envMap reflection');
-  assert.ok(html.includes('roughness:0.72,metalness:0.0,envMap:envTex,envMapIntensity:0.14') && html.includes('roughness:0.76,metalness:0.0,envMap:envTex,envMapIntensity:0.14'), 'chessboard squares must have natural matte wood finish without mirror glare');
+  assert.ok(html.includes('var ml=new THREE.MeshStandardMaterial({map:tt0.wl,bumpMap:sharedWoodBump,bumpScale:0.012,roughness:0.72,metalness:0.0})') && html.includes('var md=new THREE.MeshStandardMaterial({map:tt0.wd,bumpMap:sharedWoodBump,bumpScale:0.014,roughness:0.76,metalness:0.0})') && html.includes('var mFrame=new THREE.MeshStandardMaterial({map:tt0.wf,bumpMap:sharedWoodBump,bumpScale:0.016,roughness:0.70,metalness:0.0})'), 'matte chessboard squares and frame must omit wasteful envMap cubemap fetches');
   assert.ok(html.includes('stencil:false'), 'WebGLRenderer must disable unused stencil buffer for mobile TBDR speed');
   assert.ok(!html.includes('emaMs>20.5&&dpr>1.0') && html.includes('Math.min(LOWFX?1.25:1.75,window.devicePixelRatio||1)'), 'crisp native DPR must stay locked without dropping to blurry 1.0 or thrashing setSize');
   assert.ok(html.includes('attribute float aPhase') && html.includes('gl_PointCoord-vec2(0.5)'), 'dust motes must animate on GPU vertex shader with soft round bokeh');
@@ -234,6 +234,15 @@ test('Round 10 zero-quality-loss optimizations: matte natural wood, real-time dr
   const skyStart = html.indexOf('function makeMidnightBackdropMat(');
   const skyEnd = html.indexOf('function makeLunarMaps(');
   assert.ok(skyStart > 0 && skyEnd > skyStart && !html.slice(skyStart, skyEnd).includes('pow('), 'midnight sky shader must avoid undefined negative-base pow() calls');
+});
+
+test('Round 11 (v86): zero-flicker 3D clock hands, varied organic diagonal books, baked sky RT, no glass overdraw, and felt culling', () => {
+  assert.ok(html.includes('function makeDialHands(') && html.includes('function drawStaticDial(') && html.includes('function poseDialHands('), 'clock must separate static dial canvas from physical 3D rotating hands');
+  assert.ok(html.includes('if(faceKey!==lastClkKey){') && html.includes("grp.rotation.order='ZYX'"), 'static dial texture must only re-upload on turn/mode flip and hands must use ZYX rotation order');
+  assert.ok(html.includes('m1=0.40+brnd()*0.20,m2=0.16+brnd()*0.16') && html.includes('var tinyTilt='), 'diagonal leaning books must vary angles, directions, heights, and pairs naturally');
+  assert.ok(html.includes('function bakeSkyRT(') && html.includes('roomRes.skyRTs.forEach'), 'cosmic nebula sky must bake once to a WebGLRenderTarget and dispose on cleanup');
+  assert.ok(!html.includes('glassSheenMat'), 'invisible transparent glass overdraw planes must be removed');
+  assert.ok(html.includes('if(sl.y>0.015){'), 'hidden green felt base pads must be skipped when pieces rest flush on the board');
 });
 
 

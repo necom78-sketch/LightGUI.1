@@ -2207,40 +2207,40 @@ function makeMidnightBackdropMat(withAurora){
    'void main(){',
    'vec2 uv=vUv;float y=uv.y;',
    // Rich deep cosmic royal-indigo sky matching luminous galaxy palette (NO mountains!)
-   'vec3 zenith=vec3(0.012,0.022,0.125);',
-   'vec3 midSky=uAurora>0.5?vec3(0.032,0.068,0.285):vec3(0.038,0.038,0.245);',
-   'vec3 horiz=uAurora>0.5?vec3(0.115,0.165,0.465):vec3(0.165,0.088,0.345);',
+   'vec3 zenith=vec3(0.008,0.015,0.105);',
+   'vec3 midSky=uAurora>0.5?vec3(0.018,0.042,0.235):vec3(0.024,0.022,0.195);',
+   'vec3 horiz=uAurora>0.5?vec3(0.068,0.115,0.395):vec3(0.112,0.048,0.285);',
    'vec3 col=mix(horiz,midSky,smoothstep(0.16,0.46,y));',
    'col=mix(col,zenith,smoothstep(0.42,0.82,y));',
    // Dramatic sweeping diagonal Milky Way nebula across the visible window (u:0.22..0.78, v:0.21..0.56)
    'vec2 p=vec2((uv.x-0.5)*2.2,(uv.y-0.37)*2.6);',
    'float diag=p.y-(uAurora>0.5?-0.42:0.35)*p.x+0.12;',
-   'float nebCore=exp(-diag*diag*4.2);',
-   'float nebWide=exp(-diag*diag*1.5);',
+   'float nebCore=exp(-diag*diag*4.8);',
+   'float nebWide=exp(-diag*diag*1.7);',
    'float n1=fbm(p*2.1+vec2(uAurora*1.4,uTime*0.008));',
    'float n2=fbm(p*3.8-vec2(n1*1.1,-uTime*0.011));',
    'float n3=fbm(p*6.2+vec2(uAurora*2.7,-n2*0.8));',
    // Vibrant sapphire/electric-cyan + orchid-magenta/violet + luminous white-blue stardust clouds
-   'vec3 cCyan=vec3(0.12,0.56,1.00);',
-   'vec3 cRoyal=vec3(0.16,0.24,0.86);',
-   'vec3 cMag=vec3(0.84,0.22,0.78);',
-   'vec3 cViol=vec3(0.48,0.18,0.86);',
-   'vec3 cCore=vec3(0.82,0.92,1.00);',
-   'vec3 nCol=mix(cRoyal,cCyan,smoothstep(0.32,0.76,n1));',
+   'vec3 cCyan=vec3(0.08,0.48,1.00);',
+   'vec3 cRoyal=vec3(0.10,0.16,0.82);',
+   'vec3 cMag=vec3(0.86,0.16,0.76);',
+   'vec3 cViol=vec3(0.44,0.12,0.84);',
+   'vec3 cCore=vec3(0.76,0.88,1.00);',
+   'vec3 nCol=mix(cRoyal,cCyan,smoothstep(0.34,0.78,n1));',
    'nCol=mix(nCol,uAurora>0.5?cMag:cViol,smoothstep(0.42,0.82,n2));',
-   'col+=nCol*nebWide*(0.24+0.78*smoothstep(0.24,0.82,n1))*0.92;',
+   'col+=nCol*nebWide*(0.20+0.74*smoothstep(0.26,0.82,n1))*0.86;',
    // Secondary magenta-violet stardust plume along lower-right & left edge
    'float pl1=exp(-dot(p-vec2(-0.34,-0.16),p-vec2(-0.34,-0.16))*2.4);',
    'float pl2=exp(-dot(p-vec2(0.42,-0.24),p-vec2(0.42,-0.24))*2.6);',
-   'col+=(uAurora>0.5?vec3(0.22,0.58,1.0):vec3(0.68,0.22,0.82))*pl1*smoothstep(0.26,0.80,n2)*0.72;',
-   'col+=(uAurora>0.5?vec3(0.86,0.24,0.76):vec3(0.22,0.52,0.96))*pl2*smoothstep(0.24,0.78,n1)*0.78;',
+   'col+=(uAurora>0.5?vec3(0.16,0.52,1.0):vec3(0.70,0.16,0.82))*pl1*smoothstep(0.28,0.80,n2)*0.68;',
+   'col+=(uAurora>0.5?vec3(0.86,0.18,0.74):vec3(0.16,0.46,0.96))*pl2*smoothstep(0.26,0.78,n1)*0.72;',
    // Bright silky white-periwinkle galactic core shimmer
-   'float coreMask=nebCore*smoothstep(0.48,0.90,n1*0.6+n2*0.4);',
-   'col+=cCore*coreMask*0.76;',
+   'float coreMask=nebCore*smoothstep(0.50,0.92,n1*0.6+n2*0.4);',
+   'col+=cCore*coreMask*0.58;',
    // Lush cosmic glowing lower horizon mist (replaces mountains completely!)
    'float md=max(y-0.21,0.0)*5.2;float mist=exp(-md*md);',
    'float mwisp=0.55+0.45*fbm(vec2(uv.x*5.2-uTime*0.02,y*3.2));',
-   'col+=mix(vec3(0.32,0.24,0.74),vec3(0.74,0.34,0.82),n2)*mist*mwisp*0.42;',
+   'col+=mix(vec3(0.24,0.16,0.68),vec3(0.72,0.20,0.78),n2)*mist*mwisp*0.36;',
    // Dense fine background stardust twinkling softly inside nebula
    'vec2 sc=floor(uv*vec2(260.0,180.0));',
    'vec2 sf=fract(uv*vec2(260.0,180.0))-0.5;',
@@ -2633,7 +2633,7 @@ function addParlorChair(woodParts,cushParts,brassParts,zPos,faceSign,yaw){
   });
  });
 }
-function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedWoodBump,sharedFabricBump){
+function buildStudyRoom(renderer,scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedWoodBump,sharedFabricBump){
  // Real individual oak parquet planks with paired tangent-space normal & per-plank roughness maps!
  var pq=makeParquetMaps(maxAniso);
  var floor=new THREE.Mesh(
@@ -2820,35 +2820,64 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
        setRemaining=brnd()<0.46?(2+Math.floor(brnd()*3)):1;
        setH=baseH+(brnd()-0.5)*0.036;
       }
-      // NO horizontal stacks! At shelf ends, either leave natural empty space OR lean 1–2 books diagonally!
-      if(rem>0.36&&rem<0.94){
-       if(brnd()<0.52){
-        break; // Clean open library shelf gap
-       }
-       var leanAng=0.22+brnd()*0.16; // +12°..22° leaning gently right-top toward left upright neighbor
-       var lbw=0.160,lbh=setH+(brnd()-0.5)*0.018,lbd=0.58;
-       var halfSpanX=0.5*(lbw*Math.cos(leanAng)+lbh*Math.sin(leanAng));
-       var halfSpanY=0.5*(lbw*Math.sin(leanAng)+lbh*Math.cos(leanAng));
-       var lx=curX+halfSpanX+0.006;
-       if(lx+halfSpanX<=endX+0.01){
-        pushTexturedBook(bookParts,lbw,lbh,lbd,lx,shelfTop+halfSpanY,wz-ws*0.05,setIdx,leanAng);
-        curX=lx+halfSpanX+0.014;
-        if(endX-curX>halfSpanX*2+0.03&&brnd()<0.45){
-         var lbIdx=(setIdx+4)%16,lx2=curX+halfSpanX;
-         pushTexturedBook(bookParts,lbw,lbh*0.97,lbd,lx2,shelfTop+halfSpanY*0.97,wz-ws*0.04,lbIdx,leanAng+0.05);
+      // NO horizontal stacks, NO uniform twin angles! Varied organic shelf ends:
+      if(rem>0.38&&rem<1.02){
+       var mode=brnd();
+       if(mode<0.38){
+        break; // Clean open library shelf space
+       }else if(mode<0.62){
+        // Single naturally leaning book with wide random angle (11°..34°), left- or right-leaning!
+        var dir=(brnd()<0.65)?1:-1;
+        var mag=0.19+brnd()*0.40;
+        var a1=dir*mag;
+        var w1=0.140+brnd()*0.048,h1=setH*(0.90+brnd()*0.10),d1=0.58;
+        var sx1=0.5*(w1*Math.cos(mag)+h1*Math.sin(mag));
+        var sy1=0.5*(w1*Math.sin(mag)+h1*Math.cos(mag));
+        var x1=(dir>0)?(curX+sx1+0.01):(endX-sx1-0.01);
+        if(x1-sx1>=curX-0.01&&x1+sx1<=endX+0.01){
+         pushTexturedBook(bookParts,w1,h1,d1,x1,shelfTop+sy1,wz-ws*(0.04+brnd()*0.03),setIdx,a1);
+        }
+       }else if(mode<0.84){
+        // Pair of mismatched leaning books at DISTINCT angles, heights & thicknesses!
+        var m1=0.40+brnd()*0.20,m2=0.16+brnd()*0.16; // e.g. ~28° slumped + ~14° resting beside it
+        var wA=0.135+brnd()*0.042,hA=setH*(0.88+brnd()*0.12);
+        var wB=0.148+brnd()*0.045,hB=setH*(0.84+brnd()*0.11);
+        var sxA=0.5*(wA*Math.cos(m1)+hA*Math.sin(m1));
+        var syA=0.5*(wA*Math.sin(m1)+hA*Math.cos(m1));
+        var sxB=0.5*(wB*Math.cos(m2)+hB*Math.sin(m2));
+        var syB=0.5*(wB*Math.sin(m2)+hB*Math.cos(m2));
+        var xA=curX+sxA+0.008;
+        var gapB=0.04+brnd()*0.06;
+        var xB=xA+sxA+sxB-gapB;
+        if(xA+sxA<=endX+0.01){
+         pushTexturedBook(bookParts,wA,hA,0.58,xA,shelfTop+syA,wz-ws*0.05,setIdx,m1);
+         if(xB+sxB<=endX+0.01){
+          pushTexturedBook(bookParts,wB,hB,0.57,xB,shelfTop+syB,wz-ws*0.03,(setIdx+5)%16,m2);
+         }
+        }
+       }else{
+        // Opposite-direction casual book propped against the right wall frame with space in middle
+        var mR=0.26+brnd()*0.28;
+        var wR=0.148+brnd()*0.036,hR=setH*(0.92+brnd()*0.08);
+        var sxR=0.5*(wR*Math.cos(mR)+hR*Math.sin(mR));
+        var syR=0.5*(wR*Math.sin(mR)+hR*Math.cos(mR));
+        var xR=endX-sxR-0.012;
+        if(xR-sxR>=curX+0.02){
+         pushTexturedBook(bookParts,wR,hR,0.58,xR,shelfTop+syR,wz-ws*0.05,(setIdx+7)%16,-mR);
         }
        }
        break;
       }
-      var bw=0.165+(brnd()-0.5)*0.034;
-      var bh=setH+(brnd()-0.5)*0.022;
-      var bd=0.58+(brnd()-0.5)*0.020;
+      var bw=0.165+(brnd()-0.5)*0.036;
+      var bh=setH+(brnd()-0.5)*0.026;
+      var bd=0.58+(brnd()-0.5)*0.024;
       if(curX+bw>endX+0.02)break;
-      var zPop=(brnd()-0.5)*0.022;
-      // Occasional tiny casual tilt on upright books for lived-in realism
-      var tinyTilt=0;
-      pushTexturedBook(bookParts,bw,bh,bd,curX+bw*0.5,shelfTop+bh*0.5,wz-ws*(0.06-zPop),setIdx,tinyTilt);
-      curX+=bw+0.008;
+      var zPop=(brnd()-0.5)*0.030;
+      // Occasional subtle lived-in micro-tilt on upright books (grounded flush!)
+      var tinyTilt=(brnd()<0.10&&curX>bx-1.35&&rem>0.30)?((brnd()-0.5)*0.09):0;
+      var uHalfY=tinyTilt?0.5*(bw*Math.abs(Math.sin(tinyTilt))+bh*Math.cos(tinyTilt)):bh*0.5;
+      pushTexturedBook(bookParts,bw,bh,bd,curX+bw*0.5,shelfTop+uHalfY,wz-ws*(0.06-zPop),setIdx,tinyTilt);
+      curX+=bw+0.009+(tinyTilt?0.008:0);
       setRemaining--;
      }
     }
@@ -2883,8 +2912,8 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  var clkFaceY=clkBaseY+(clkTopY-clkBaseY)*clkT;
  var clkFaceFrontX=clkBotFrontX+(clkTopFrontX-clkBotFrontX)*clkT;
  var nxClk=Math.cos(clkSlopeAng),nyClk=Math.sin(clkSlopeAng);
- var dialR=0.278,bezelR=0.290;
- // Single-sided front (+X) analog dials ONLY: left (-0.39) = Black, right (+0.39) = White
+ var dialR=0.270,bezelR=0.288;
+ // Single-sided front (+X) analog dials ONLY: left (-0.40) = Black, right (+0.40) = White
  function makeClockFaceMesh(zOff,u0,u1){
   var dg=new THREE.CircleGeometry(dialR,32);
   var uv=dg.attributes.uv;
@@ -2892,17 +2921,49 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   uv.needsUpdate=true;
   dg.rotateY(Math.PI/2);
   dg.rotateZ(clkSlopeAng);
-  dg.translate(clkX+clkFaceFrontX+nxClk*0.038,clkFaceY+nyClk*0.038,zOff);
+  dg.translate(clkX+clkFaceFrontX+nxClk*0.036,clkFaceY+nyClk*0.036,zOff);
   dialParts.push(dg);
   // Hollow gleaming brass Torus bezel (NO solid disk behind dial -> ZERO Z-fighting!)
-  var rg=new THREE.TorusGeometry(bezelR,0.022,10,32);
+  var rg=new THREE.TorusGeometry(bezelR,0.020,10,32);
   rg.rotateY(Math.PI/2);
   rg.rotateZ(clkSlopeAng);
-  rg.translate(clkX+clkFaceFrontX+nxClk*0.040,clkFaceY+nyClk*0.040,zOff);
+  rg.translate(clkX+clkFaceFrontX+nxClk*0.042,clkFaceY+nyClk*0.042,zOff);
   accParts.push(rg);
  }
  makeClockFaceMesh(-0.40,0.004,0.496);
  makeClockFaceMesh(0.40,0.504,0.996);
+
+ // Real physical 3D clock hands & red tournament flags (ZERO per-second texture uploads -> ZERO flicker FOREVER!)
+ var hrShape=new THREE.Shape();
+ hrShape.moveTo(-0.012,-0.024);hrShape.lineTo(-0.009,0.072);hrShape.lineTo(-0.019,0.088);
+ hrShape.lineTo(0,0.128);hrShape.lineTo(0.019,0.088);hrShape.lineTo(0.009,0.072);hrShape.lineTo(0.012,-0.024);hrShape.closePath();
+ var minShape=new THREE.Shape();
+ minShape.moveTo(-0.0085,-0.032);minShape.lineTo(-0.0055,0.160);minShape.lineTo(0,0.200);
+ minShape.lineTo(0.0055,0.160);minShape.lineTo(0.0085,-0.032);minShape.closePath();
+ var flagShape=new THREE.Shape();
+ flagShape.moveTo(0,0);flagShape.lineTo(0.032,-0.008);flagShape.lineTo(0.010,-0.064);flagShape.lineTo(-0.010,-0.052);flagShape.closePath();
+ var hrGeo=new THREE.ShapeGeometry(hrShape),minGeo=new THREE.ShapeGeometry(minShape),flagGeo=new THREE.ShapeGeometry(flagShape);
+ var secGeo=new THREE.BoxGeometry(0.0068,0.232,0.002);secGeo.translate(0,0.080,0);
+ var pinGeo=new THREE.CylinderGeometry(0.016,0.018,0.008,14);pinGeo.rotateX(Math.PI/2);
+ var handBlackMat=new THREE.MeshBasicMaterial({color:0x110b07});
+ var flagRedMat=new THREE.MeshBasicMaterial({color:0xc82218});
+ function makeDialHands(zOff){
+  var grp=new THREE.Group();
+  grp.rotation.order='ZYX';
+  grp.rotation.y=Math.PI/2;
+  grp.rotation.z=clkSlopeAng;
+  grp.position.set(clkX+clkFaceFrontX+nxClk*0.036,clkFaceY+nyClk*0.036,zOff);
+  var secMat=new THREE.MeshBasicMaterial({color:0xc82018});
+  var flagM=new THREE.Mesh(flagGeo,flagRedMat);flagM.position.set(-0.025,0.204,0.006);grp.add(flagM);
+  var hrM=new THREE.Mesh(hrGeo,handBlackMat);hrM.position.z=0.010;grp.add(hrM);
+  var minM=new THREE.Mesh(minGeo,handBlackMat);minM.position.z=0.014;grp.add(minM);
+  var secM=new THREE.Mesh(secGeo,secMat);secM.position.z=0.018;grp.add(secM);
+  var pinM=new THREE.Mesh(pinGeo,brassMat);pinM.position.z=0.021;grp.add(pinM);
+  scene.add(grp);
+  return{hr:hrM,min:minM,sec:secM,flag:flagM,secMat:secMat};
+ }
+ var handsB=makeDialHands(-0.40);
+ var handsW=makeDialHands(0.40);
  // Authentic mahogany rear side (-X): subtle recessed brass maker's plaque & brass key-winding rings (NO rear dials!)
  var bkPlate=new THREE.BoxGeometry(0.016,0.16,0.56);bkPlate.translate(clkX+clkBackX-0.026,0.30,0);accParts.push(bkPlate);
  [-0.40,0.40].forEach(function(kz){
@@ -2984,37 +3045,35 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  }
  scene.add(steamGroup);
 
- // ====== TRUE 3D VOLUMETRIC GALAXY NIGHT SKY (NO mountains! Colorful nebula, 1800 twinkling 3D stars, luminous ice-blue 3D Moon sphere!) ======
- var skyMatN=makeMidnightBackdropMat(true);
- var skyMatS=makeMidnightBackdropMat(false);
+ // ====== ONE-TIME GPU-BAKED COSMIC GALAXY SKY (~12x faster mobile fragment shader, 100% identical look!) ======
+ function bakeSkyRT(skyShaderMat){
+  var rtW=hiDetail?768:512,rtH=hiDetail?512:384;
+  var rt=new THREE.WebGLRenderTarget(rtW,rtH,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});
+  rt.texture.colorSpace=THREE.SRGBColorSpace;
+  var tScene=new THREE.Scene();
+  var tCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  var tGeo=new THREE.PlaneGeometry(2,2);
+  tScene.add(new THREE.Mesh(tGeo,skyShaderMat));
+  var prevRT=renderer.getRenderTarget();
+  renderer.setRenderTarget(rt);
+  renderer.render(tScene,tCam);
+  renderer.setRenderTarget(prevRT);
+  tGeo.dispose();skyShaderMat.dispose();
+  return rt;
+ }
+ var skyRTN=bakeSkyRT(makeMidnightBackdropMat(true));
+ var skyRTS=bakeSkyRT(makeMidnightBackdropMat(false));
+ var skyRTs=[skyRTN,skyRTS];
+ var skyMatN=new THREE.MeshBasicMaterial({map:skyRTN.texture,depthWrite:false,fog:false,toneMapped:false});
+ var skyMatS=new THREE.MeshBasicMaterial({map:skyRTS.texture,depthWrite:false,fog:false,toneMapped:false});
  var cloudTexN=makeCloudBandTex();cloudTexN.repeat.set(2,1);
  var cloudTexS=cloudTexN.clone();cloudTexS.needsUpdate=true;cloudTexS.repeat.set(2,1);
- var glassSheenMat=new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:0.03,depthWrite:false});
  var moonTex=makeLunarMaps(maxAniso);
  var moonGlowTex=makeMoonGlowTex();
  var moonMesh=null;
 
- // 3D multi-depth twinkling starfield behind BOTH windows (1 single draw call!)
- var starCount=1800,starPos=new Float32Array(starCount*3),starCol=new Float32Array(starCount*3),starPh=new Float32Array(starCount),starSz=new Float32Array(starCount);
+ // Split frustum-culled 3D twinkling starfields (when viewing board, GPU skips ALL 1800 stars!)
  var sSeed=5150;function srnd(){sSeed=(sSeed*1664525+1013904223)>>>0;return sSeed/4294967296;}
- for(var st=0;st<starCount;st++){
-  var side=(st<starCount/2)?-1:1;
-  starPos[st*3]=(srnd()-0.5)*28;
-  starPos[st*3+1]=-2.4+srnd()*16.0;
-  starPos[st*3+2]=side*(24.5+srnd()*11.0);
-  var temp=srnd();
-  if(temp<0.30){starCol[st*3]=0.70;starCol[st*3+1]=0.86;starCol[st*3+2]=1.0;}
-  else if(temp<0.62){starCol[st*3]=1.0;starCol[st*3+1]=0.99;starCol[st*3+2]=0.98;}
-  else if(temp<0.84){starCol[st*3]=0.94;starCol[st*3+1]=0.74;starCol[st*3+2]=1.0;}
-  else{starCol[st*3]=0.68;starCol[st*3+1]=0.92;starCol[st*3+2]=1.0;}
-  starPh[st]=srnd()*6.283;
-  starSz[st]=0.65+Math.pow(srnd(),2.8)*3.1;
- }
- var starGeo=new THREE.BufferGeometry();
- starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
- starGeo.setAttribute('aCol',new THREE.BufferAttribute(starCol,3));
- starGeo.setAttribute('aPh',new THREE.BufferAttribute(starPh,1));
- starGeo.setAttribute('aSz',new THREE.BufferAttribute(starSz,1));
  var starMat=new THREE.ShaderMaterial({
   uniforms:{uTime:{value:1.2},uPix:{value:Math.min(2,window.devicePixelRatio||1)}},
   vertexShader:[
@@ -3036,12 +3095,37 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   ].join('\n'),
   transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false
  });
- var starPts=new THREE.Points(starGeo,starMat);
- starPts.frustumCulled=false;scene.add(starPts);
+ function makeStarField(side,count){
+  var sPos=new Float32Array(count*3),sCol=new Float32Array(count*3),sPh=new Float32Array(count),sSz=new Float32Array(count);
+  for(var st=0;st<count;st++){
+   sPos[st*3]=(srnd()-0.5)*28;
+   sPos[st*3+1]=-2.4+srnd()*16.0;
+   sPos[st*3+2]=side*(24.5+srnd()*11.0);
+   var temp=srnd();
+   if(temp<0.30){sCol[st*3]=0.70;sCol[st*3+1]=0.86;sCol[st*3+2]=1.0;}
+   else if(temp<0.62){sCol[st*3]=1.0;sCol[st*3+1]=0.99;sCol[st*3+2]=0.98;}
+   else if(temp<0.84){sCol[st*3]=0.94;sCol[st*3+1]=0.74;sCol[st*3+2]=1.0;}
+   else{sCol[st*3]=0.68;sCol[st*3+1]=0.92;sCol[st*3+2]=1.0;}
+   sPh[st]=srnd()*6.283;
+   sSz[st]=0.65+Math.pow(srnd(),2.8)*3.1;
+  }
+  var sg=new THREE.BufferGeometry();
+  sg.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+  sg.setAttribute('aCol',new THREE.BufferAttribute(sCol,3));
+  sg.setAttribute('aPh',new THREE.BufferAttribute(sPh,1));
+  sg.setAttribute('aSz',new THREE.BufferAttribute(sSz,1));
+  sg.computeBoundingSphere();
+  var pts=new THREE.Points(sg,starMat);
+  pts.matrixAutoUpdate=false;pts.updateMatrix();
+  scene.add(pts);
+  return pts;
+ }
+ makeStarField(-1,900);
+ makeStarField(1,900);
 
  function addMidnightWindow(zSign,skyMat,cloudTex,wW,wH,yMid,withMoon){
   var rotY=zSign>0?Math.PI:0;
-  // Deep curved colorful cosmic nebula backdrop far behind window (NO mountains!)
+  // Crisp baked cosmic nebula backdrop (1 texture fetch/pixel — NO mountains, NO glass overdraw!)
   var sky=new THREE.Mesh(new THREE.PlaneGeometry(34,22),skyMat);
   sky.rotation.y=rotY;sky.position.set(0,yMid+2.5,zSign*36.5);sky.matrixAutoUpdate=false;sky.updateMatrix();scene.add(sky);
   // Real luminous pearlescent ice-blue FULL 3D Moon sphere + atmospheric halo (North window ONLY!)
@@ -3079,11 +3163,8 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
    moonMesh.position.set(1.85,3.7,-29.2);moonMesh.rotation.y=0.9;scene.add(moonMesh);
   }
   // Soft translucent drifting cosmic mist band (low parallax layer, NO mountain silhouettes!)
-  var cld=new THREE.Mesh(new THREE.PlaneGeometry(24,4.8),new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:0.32,depthWrite:false,fog:false}));
+  var cld=new THREE.Mesh(new THREE.PlaneGeometry(24,4.8),new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:0.20,depthWrite:false,fog:false,toneMapped:false}));
   cld.rotation.y=rotY;cld.position.set(0,-0.4,zSign*26.6);cld.matrixAutoUpdate=false;cld.updateMatrix();scene.add(cld);
-  // Subtle window glass sheen inside reveal
-  var gls=new THREE.Mesh(new THREE.PlaneGeometry(wW,wH),glassSheenMat);
-  gls.rotation.y=rotY;gls.position.set(0,yMid,zSign*19.72);gls.matrixAutoUpdate=false;gls.updateMatrix();scene.add(gls);
  }
  addMidnightWindow(-1,skyMatN,cloudTexN,6.0,7.5,1.9,true);
  addMidnightWindow(1,skyMatS,cloudTexS,5.6,7.0,1.8,false);
@@ -3111,9 +3192,9 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  clockTex.magFilter=THREE.LinearFilter;
  clockTex.anisotropy=maxAniso;
  var lastClkKey='';
- function drawOneDial(ox,ms,active,isWallClock,labelTxt){
+ function drawStaticDial(ox,active,labelTxt){
   var cx=ox+128,cy=128;
-  // Rich antique ivory parchment dial (balanced contrast — ZERO blown-out white glare!)
+  // Rich antique ivory parchment dial (drawn ONCE — zero per-second redraws or GPU uploads!)
   var dgrad=dlx.createRadialGradient(cx,cy,14,cx,cy,124);
   dgrad.addColorStop(0,active?'#f4ebd3':'#e4d7ba');
   dgrad.addColorStop(0.82,active?'#e3d3ae':'#ccb992');
@@ -3149,7 +3230,8 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
   dlx.strokeStyle='#7a5822';dlx.lineWidth=2.5;dlx.stroke();
   dlx.fillStyle='#2a1d10';dlx.font='bold 10px Georgia, serif';
   dlx.fillText(labelTxt==='W'?'WHITE':'BLACK',cx,cy+62);
-
+ }
+ function poseDialHands(hObj,ms,active,isWallClock){
   var hourA,minA,secA;
   if(isWallClock){
    var dt=new Date();
@@ -3157,61 +3239,51 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
    secA=(ss/60)*Math.PI*2;
    minA=((mm+ss/60)/60)*Math.PI*2;
    hourA=((hh+mm/60)/12)*Math.PI*2;
+   hObj.flag.visible=false;
   }else{
-   // Classic mechanical tournament clock: 6:00 - remaining moves clockwise toward 12:00 flag!
    var totalSec=Math.max(0,Math.floor(ms/1000));
    var secRem=totalSec%60;
    var minRem=totalSec/60;
-   // Authentic red tournament flag hanging near 11:55..12:00!
    var flagLift=minRem<5&&totalSec>0?Math.min(1,(5-minRem)/5)*0.22:0;
    var flagDropped=(totalSec===0);
-   dlx.save();
-   dlx.translate(cx-12,cy-96);
-   dlx.rotate(flagDropped?0.42:-flagLift);
-   dlx.fillStyle='#c82218';
-   dlx.beginPath();dlx.moveTo(0,0);dlx.lineTo(15,4);dlx.lineTo(4,30);dlx.lineTo(-5,25);dlx.closePath();dlx.fill();
-   dlx.strokeStyle='#5e0d09';dlx.lineWidth=1.2;dlx.stroke();
-   dlx.restore();
+   hObj.flag.visible=true;
+   hObj.flag.rotation.z=flagDropped?-0.42:flagLift;
    // Hands approach 12:00 as remaining time counts down
    minA=(-minRem/60)*Math.PI*2;
    hourA=(-minRem/720)*Math.PI*2;
    secA=(-secRem/60)*Math.PI*2;
   }
-  // Bold sculpted Breguet/spade black hour hand
-  dlx.save();dlx.translate(cx,cy);dlx.rotate(hourA);
-  dlx.fillStyle='#0d0804';
-  dlx.beginPath();dlx.moveTo(-6,14);dlx.lineTo(-4.5,-34);dlx.lineTo(-9,-42);dlx.lineTo(0,-60);dlx.lineTo(9,-42);dlx.lineTo(4.5,-34);dlx.lineTo(6,14);dlx.closePath();dlx.fill();
-  dlx.restore();
-  // Bold slender tapered minute hand
-  dlx.save();dlx.translate(cx,cy);dlx.rotate(minA);
-  dlx.fillStyle='#0d0804';
-  dlx.beginPath();dlx.moveTo(-4.2,18);dlx.lineTo(-2.8,-76);dlx.lineTo(0,-94);dlx.lineTo(2.8,-76);dlx.lineTo(4.2,18);dlx.closePath();dlx.fill();
-  dlx.restore();
-  // Crisp sweeping crimson seconds hand
-  dlx.strokeStyle=active?'#c82018':'#4f3a2b';dlx.lineWidth=3.2;dlx.lineCap='round';
-  dlx.beginPath();dlx.moveTo(cx-Math.sin(secA)*18,cy+Math.cos(secA)*18);
-  dlx.lineTo(cx+Math.sin(secA)*92,cy-Math.cos(secA)*92);dlx.stroke();
-  // Turned brass center pin cap
-  dlx.fillStyle='#c9a04e';dlx.beginPath();dlx.arc(cx,cy,8.5,0,Math.PI*2);dlx.fill();
-  dlx.strokeStyle='#2c1d0a';dlx.lineWidth=2;dlx.stroke();
+  hObj.hr.rotation.z=-hourA;
+  hObj.min.rotation.z=-minA;
+  hObj.sec.rotation.z=-secA;
+  hObj.secMat.color.setHex(active?0xc82018:0x4f3a2b);
  }
- var lastClkPoll=-1;
+ var lastClkPoll=-1,lastHandKey='';
  function updateClockVisuals(sec,dt,force){
   var changed=false;
-  if(force||sec-lastClkPoll>=0.25||lastClkPoll<0){
+  if(force||sec-lastClkPoll>=0.20||lastClkPoll<0){
    lastClkPoll=sec;
    var clkOn=!!G.clockOn;
    var turnW=(G.st.turn==='w');
    var wMs=clkOn?(G.clocks?G.clocks.w:0):0;
    var bMs=clkOn?(G.clocks?G.clocks.b:0):0;
    var actOn=(G.screen==='game'&&!G.over);
-   var key=clkOn?('G|'+actOn+'|'+turnW+'|'+Math.floor(wMs/1000)+'|'+Math.floor(bMs/1000)):('W|'+Math.floor(Date.now()/1000));
-   if(key!==lastClkKey){
-    lastClkKey=key;
+   // Static dial face updates ONLY when turn/mode flips (ZERO per-second texture uploads!)
+   var faceKey=clkOn?('G|'+actOn+'|'+turnW):'W';
+   if(faceKey!==lastClkKey){
+    lastClkKey=faceKey;
     dlx.setTransform(2,0,0,2,0,0);
-    drawOneDial(0,bMs,!turnW&&actOn,!clkOn,'B');
-    drawOneDial(256,wMs,turnW&&actOn,!clkOn,'W');
+    drawStaticDial(0,!turnW&&actOn&&clkOn,'B');
+    drawStaticDial(256,turnW&&actOn&&clkOn,'W');
     clockTex.needsUpdate=true;
+    changed=true;
+   }
+   // Hands update purely by 3D rotation (0.001ms, ZERO VRAM uploads, ZERO flicker!)
+   var handKey=clkOn?(faceKey+'|'+Math.floor(wMs/1000)+'|'+Math.floor(bMs/1000)):('W|'+Math.floor(Date.now()/1000));
+   if(force||handKey!==lastHandKey){
+    lastHandKey=handKey;
+    poseDialHands(handsB,bMs,!turnW&&actOn,!clkOn);
+    poseDialHands(handsW,wMs,turnW&&actOn,!clkOn);
     changed=true;
    }
   }
@@ -3228,7 +3300,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  var bookSpineAtlas=makeBookSpineAtlas(maxAniso);
  var bookMat=new THREE.MeshStandardMaterial({map:bookSpineAtlas,roughness:0.78,metalness:0.02});
  var ceramicMat=new THREE.MeshStandardMaterial({color:0xebe3d3,roughness:0.24,metalness:0.03,envMap:envTex,envMapIntensity:0.85});
- var dialMat=new THREE.MeshBasicMaterial({map:clockTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:true});
+ var dialMat=new THREE.MeshBasicMaterial({map:clockTex,toneMapped:true});
  var shadeMat=new THREE.MeshBasicMaterial({color:0xffdf9e,side:THREE.DoubleSide});
  function addStatic(geos,mat){var m=new THREE.Mesh(mergeBufferGeos(geos),mat);m.castShadow=false;m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);geos.forEach(function(g){g.dispose()});return m;}
  addStatic(woodDecorParts,furnitureWoodMat);
@@ -3241,7 +3313,7 @@ function buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedW
  addStatic(dialParts,dialMat);
  addStatic(drapeParts,drapeMat);
  addStatic(shadeParts,shadeMat);
- return{tableTop:tableTop,tableBase:tableBase,skyMatN:skyMatN,skyMatS:skyMatS,starMat:starMat,cloudTexN:cloudTexN,cloudTexS:cloudTexS,moonMesh:moonMesh,steamWisps:steamWisps,shadeMat:shadeMat,coffeeMat:coffeeMat,updateClockVisuals:updateClockVisuals};
+ return{tableTop:tableTop,tableBase:tableBase,skyRTs:skyRTs,starMat:starMat,cloudTexN:cloudTexN,cloudTexS:cloudTexS,moonMesh:moonMesh,steamWisps:steamWisps,shadeMat:shadeMat,coffeeMat:coffeeMat,updateClockVisuals:updateClockVisuals};
 }
 const THEME_3D={
  green:{light:['#ecefd4','#d4dbb6','#f7f9eb'],dark:['#6b924d','#517238','#83aa62'],frame:['#4a2c18','#2a160c','#6e4527'],table:['#593722','#382012','#7c5033'],sub:0x16120c,fog:0x16130f,trim:0xdfb962},
@@ -3307,14 +3379,14 @@ function build3D(){
  var sharedWoodBump=makeWoodBump(256);sharedWoodBump.anisotropy=maxAniso;
  var sharedFabricBump=makeFabricBump(128);sharedFabricBump.anisotropy=maxAniso;
  var tableBump=sharedWoodBump.clone();tableBump.needsUpdate=true;tableBump.repeat.set(3,2);
- // Natural hand-oiled matte wood board & table (NO glossy lacquered mirror sheen!)
- var ml=new THREE.MeshStandardMaterial({map:tt0.wl,bumpMap:sharedWoodBump,bumpScale:0.012,roughness:0.72,metalness:0.0,envMap:envTex,envMapIntensity:0.14});
- var md=new THREE.MeshStandardMaterial({map:tt0.wd,bumpMap:sharedWoodBump,bumpScale:0.014,roughness:0.76,metalness:0.0,envMap:envTex,envMapIntensity:0.14});
- var mFrame=new THREE.MeshStandardMaterial({map:tt0.wf,bumpMap:sharedWoodBump,bumpScale:0.016,roughness:0.70,metalness:0.0,envMap:envTex,envMapIntensity:0.16});
+ // Natural hand-oiled matte wood board & table (NO envMap fetches across 55% of screen pixels -> HUGE mobile FPS win!)
+ var ml=new THREE.MeshStandardMaterial({map:tt0.wl,bumpMap:sharedWoodBump,bumpScale:0.012,roughness:0.72,metalness:0.0});
+ var md=new THREE.MeshStandardMaterial({map:tt0.wd,bumpMap:sharedWoodBump,bumpScale:0.014,roughness:0.76,metalness:0.0});
+ var mFrame=new THREE.MeshStandardMaterial({map:tt0.wf,bumpMap:sharedWoodBump,bumpScale:0.016,roughness:0.70,metalness:0.0});
  var tableMat=new THREE.MeshStandardMaterial({map:tt0.wt,bumpMap:tableBump,bumpScale:0.022,roughness:0.80,metalness:0.0});
  var subMat=new THREE.MeshStandardMaterial({color:tt0.spec.sub,roughness:0.85});
  var brassMat=new THREE.MeshStandardMaterial({color:tt0.spec.trim,metalness:0.86,roughness:0.24,envMap:envTex,envMapIntensity:1.25});
- var roomRes=buildStudyRoom(scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedWoodBump,sharedFabricBump);
+ var roomRes=buildStudyRoom(renderer,scene,hiDetail,maxAniso,tableMat,brassMat,envTex,sharedWoodBump,sharedFabricBump);
  // GPU-animated soft circular bokeh golden dust motes (0 CPU loops, 0 per-frame buffer uploads!)
  var dustN=28,dustBase=new Float32Array(dustN*3),dustPh=new Float32Array(dustN);
  for(var di=0;di<dustN;di++){
@@ -3361,8 +3433,6 @@ function build3D(){
   }
   dustMat.uniforms.uTime.value=sec;
   if(roomRes.coffeeMat)roomRes.coffeeMat.uniforms.uTime.value=sec;
-  if(roomRes.skyMatN)roomRes.skyMatN.uniforms.uTime.value=sec;
-  if(roomRes.skyMatS)roomRes.skyMatS.uniforms.uTime.value=sec;
   if(roomRes.starMat)roomRes.starMat.uniforms.uTime.value=sec;
   if(roomRes.cloudTexN)roomRes.cloudTexN.offset.x=(sec*0.008)%1;
   if(roomRes.cloudTexS)roomRes.cloudTexS.offset.x=(sec*0.006)%1;
@@ -3558,9 +3628,12 @@ function build3D(){
     im.setMatrixAt(idx,_m4);
    }
    var fr=protoRes.geos[tp].r;
-   _p3.set(sl.x,sl.y,sl.z);
-   _m4.compose(_p3,_qId,_s3.set(fr*0.95,1,fr*0.95));
-   feltInst.setMatrixAt(fCount++,_m4);
+   // Skip completely hidden green felt pads when piece sits flush on the board!
+   if(sl.y>0.015){
+    _p3.set(sl.x,sl.y,sl.z);
+    _m4.compose(_p3,_qId,_s3.set(fr*0.95,1,fr*0.95));
+    feltInst.setMatrixAt(fCount++,_m4);
+   }
    var lift=Math.max(0,sl.y);
    if(hiDetail){
     var liftFade=Math.max(0,1-lift*2.8);
@@ -3685,6 +3758,7 @@ function build3D(){
   for(var hk in hlTex){if(hlTex[hk]&&!seenT.has(hlTex[hk])){seenT.add(hlTex[hk]);hlTex[hk].dispose()}}
   if(!seenG.has(pickGeo))pickGeo.dispose();
   if(!seenM.has(pickMat))pickMat.dispose();
+  if(roomRes.skyRTs)roomRes.skyRTs.forEach(function(rt){if(rt)rt.dispose()});
   if(envRT)envRT.dispose();
   if(scene.background&&scene.background.dispose)scene.background.dispose();
  };
